@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4ede0;
+  --color-panel: #ebe1d0;
+  --color-panel-deep: #e2d6c1;
+  --color-ink: #1c1a17;
+  --color-green: #0b6e4f;
+  --color-green-light: #14a06f;
+  --color-green-dark: #064533;
+  --color-warm: #7a7266;
+  --color-gold: #e8b33a;
+  --color-sienna: #a6321f;
+  --color-receipt: #fbf7ef;
+
+  --font-display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* --- enamel signboard treatment: flat fill, thick keyline, hard offset shadow --- */
+@utility keyline {
+  border: 2px solid var(--color-ink);
+}
+@utility keyline-thin {
+  border: 1px solid var(--color-ink);
+}
+@utility stamp-shadow {
+  box-shadow: 5px 5px 0 var(--color-ink);
+}
+@utility stamp-shadow-sm {
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+
+/* --- ledger ruling --- */
+@utility rule-b {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+}
+@utility rule-t {
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+}
+@utility rule-l {
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@utility caps {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+  /* --- paper grain, laid over the whole page --- */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.18;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  .vertical-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+@utility hairline-cols {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    color-mix(in srgb, var(--color-ink) 12%, transparent) 27px 28px
+  );
+}
+
+@utility vertical-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+
+/* --- motion: ledger rows snap in like ruled lines being drawn --- */
+@keyframes rule-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.rule-in {
+  animation: rule-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.97) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+.stamp {
+  animation: stamp 340ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
