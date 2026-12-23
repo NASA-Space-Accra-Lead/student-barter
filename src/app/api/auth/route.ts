@@ -115,6 +115,13 @@ export async function POST(req: NextRequest) {
     if (name.length < 2) {
       return NextResponse.json({ error: "Tell us your name so partners know who to meet." }, { status: 400 });
     }
+        const [taken] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (taken) {
+      return NextResponse.json(
+        { error: "An account with this email already exists. Please sign in." },
+        { status: 409 },
+      );
+    }
     const sb = getSupabaseServer();
     let sbToken: string | null = null;
     let sbId: string | undefined;
