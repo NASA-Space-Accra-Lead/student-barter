@@ -116,6 +116,7 @@ let seeded = false;
 
 /** Idempotent: fills the board once per database. */
 export async function ensureSeed(): Promise<void> {
+  if (process.env.SEED_DEMO_DATA !== "true") return;
   if (seeded) return;
   const [count] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
   if ((count?.n ?? 0) > 0) {
