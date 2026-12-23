@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { SessionProvider } from "@/components/session";
 
 export const metadata: Metadata = {
   title: "Barter Hall — student exchange board",
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
       </head>
-      <body className="grain min-h-screen antialiased">{children}</body>
+      <body className="grain min-h-screen antialiased"><SessionProvider>{children}</SessionProvider></body>
     </html>
   );
 }
