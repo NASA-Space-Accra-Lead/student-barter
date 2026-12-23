@@ -81,21 +81,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  /* ------------------------------------------------------- guest entry */
-  if (action === "guest") {
-    const { ensureSeed } = await import("@/lib/store");
-    await ensureSeed();
-    const { eq } = await import("drizzle-orm");
-    const [guest] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, "ama.serwaa@st.knust.edu.gh"))
-      .limit(1);
-    if (!guest) return NextResponse.json({ error: "Guest account unavailable." }, { status: 500 });
-    await setSession({ uid: guest.id });
-    const { passwordHash: _gh, ...safe } = guest;
-    return NextResponse.json({ user: safe, guest: true });
-  }
 
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
