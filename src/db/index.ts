@@ -1,6 +1,14 @@
 // src/db/index.ts
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import * as schema from './schema';
 
+// Drizzle client (direct Postgres connection)
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const db = drizzle(pool, { schema });
+
+// Supabase client (created on first use)
 let client: SupabaseClient | null = null;
 
 function getClient(): SupabaseClient {
