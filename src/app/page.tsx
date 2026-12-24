@@ -168,7 +168,7 @@ export default async function LandingPage() {
                 {s.d}
               </p>
               <span className="num self-start text-[0.66rem] text-warm md:col-span-2 md:text-right">
-                {s.m}
+               
               </span>
             </li>
           ))}
