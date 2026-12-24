@@ -7,21 +7,21 @@ import { getBoard, getStats } from "@/lib/store";
 const STEPS = [
   {
     n: "01",
-    t: "Post what you have",
-    d: "One line for the item, one line for what you want back. Gari, Omo, a Type-C charger, last semester's notes — anything a roommate would accept.",
-    m: "POST /api/items",
+    t: "Post What You Have",
+    d: "One line for the item, one line for what you want back. Items like Gari, Omo, Laptop, a Type-C Charger, Last Semester's Notes(anything your roommate would accept).",
+    
   },
   {
     n: "02",
-    t: "Read the match score",
-    d: "Pick an item from your side of the ledger. The board ranks every other student's offer against it: reciprocity first, then campus, then condition.",
-    m: "matchScore()",
+    t: "Read The Match Score",
+    d: "Pick an item from your side of the ledger. The board ranks every other student's offer against it",
+    
   },
   {
     n: "03",
-    t: "Propose, agree, settle",
-    d: "Send the swap, agree on a meeting point — Unity Hall lobby, Legon Square — mark it completed. Both profiles gain a vouch.",
-    m: "PATCH /api/offers",
+    t: "Propose, Agree, Settle",
+    d: "Send the Swap, Agree on a meeting point e.g Unity Hall lobby, Front of Balme Library. Mark it completed and both profiles automatically gain a vouch.",
+    
   },
 ];
 
@@ -319,10 +319,10 @@ export default async function LandingPage() {
             </div>
             <p className="num mt-7 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[0.66rem] text-warm">
               <span className="flex items-center gap-1.5">
-                <Tick className="h-3 w-3 text-green" /> SUPABASE AUTH
+                <Tick className="h-3 w-3 text-green" /> TRUSTED LEDGER
               </span>
               <span className="flex items-center gap-1.5">
-                <Tick className="h-3 w-3 text-green" /> RLS-READY SCHEMA
+                <Tick className="h-3 w-3 text-green" /> ACT 843 COMPLIANT
               </span>
               <span className="flex items-center gap-1.5">
                 <Tick className="h-3 w-3 text-green" /> NO LISTING FEES

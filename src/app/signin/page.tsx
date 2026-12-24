@@ -40,13 +40,13 @@ export default function SignInPage() {
       <section className="flex items-center px-4 py-12 sm:px-10">
         <form onSubmit={submit} className="w-full max-w-md">
           <p className="num text-[0.66rem] uppercase tracking-[0.18em] text-green">
-            Returning trader
+            Returning Trader
           </p>
           <h1 className="display mt-2 text-[clamp(2.2rem,6vw,3.4rem)] uppercase">
-            Sign in
+            Sign In
           </h1>
           <p className="mt-3 text-[0.92rem] text-ink/75">
-            Your ledger is where you left it — open swaps, messages and vouches intact.
+            Your ledger is Exactly where you left it!. Your  Open Swaps, Messages and Vouches are Intact.
           </p>
 
           <div className="mt-8 space-y-5">
@@ -93,22 +93,22 @@ export default function SignInPage() {
             disabled={busy}
             className="keyline stamp-shadow mt-7 w-full bg-green px-6 py-4 text-[0.82rem] font-bold uppercase tracking-[0.16em] text-paper transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none hover:bg-green-light disabled:opacity-60"
           >
-            {busy ? "Checking…" : "Enter the ledger"}
+            {busy ? "Checking…" : "Enter the Ledger"}
           </button>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <p className="text-[0.86rem] text-ink/75">
-              No account?{" "}
+              No Account?{" "}
               <Link href="/signup" className="font-semibold text-green underline underline-offset-4">
-                Sign up
+                SIGN UP
               </Link>
             </p>
             <GuestButton />
           </div>
 
           <p className="num mt-8 border-t border-ink/25 pt-4 text-[0.64rem] uppercase tracking-[0.14em] text-warm">
-            Identity provider: {supabase ? "Supabase Auth" : "Local credentials"} ·
-            Demo account ama.serwaa@st.knust.edu.gh / gari2026
+            Identity Provider: {supabase ? "Supabase Auth" : "Local credentials"} ·
+            Demo Account ama.serwaa@st.knust.edu.gh / gari2026
           </p>
         </form>
       </section>
@@ -123,12 +123,12 @@ export default function SignInPage() {
         <div className="absolute inset-0 flex flex-col justify-end p-10 text-paper">
           <Mark className="h-12 w-12" />
           <blockquote className="display mt-6 text-[clamp(1.7rem,3vw,2.8rem)] uppercase">
-            Barter is older than the cedi.
+            Barter is Older than the Cedi.
             <br />
-            <span className="text-gold">We just ruled it up.</span>
+            <span className="text-gold">We Just Revived It Right on Your Campus!.</span>
           </blockquote>
           <p className="num mt-4 text-[0.66rem] uppercase tracking-[0.16em] text-paper/70">
-            0 cedis · 0 listing fees · 0 middlemen
+            0 Cedis · 0 Listing Fees · 0 Middlemen
           </p>
         </div>
       </section>

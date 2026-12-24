@@ -73,24 +73,23 @@ export default function SignUpPage() {
             <h1 className="display mt-4 text-[clamp(2rem,3.6vw,3.4rem)] uppercase">
               One account.
               <br />
-              Every hall.
+              Every Hall.
               <br />
               <span className="text-gold">Zero cedis.</span>
             </h1>
             <ul className="mt-7 space-y-2.5 text-[0.9rem] text-paper/85">
               <li className="flex gap-3">
-                <span className="num text-gold">01</span> Post an item in under a minute
+                <span className="num text-gold">01</span> Post An Item In Under A Minute
               </li>
               <li className="flex gap-3">
-                <span className="num text-gold">02</span> See match scores before you message
+                <span className="num text-gold">02</span> See Match Scores Before You Message
               </li>
               <li className="flex gap-3">
-                <span className="num text-gold">03</span> Settle on campus, both sides vouch
+                <span className="num text-gold">03</span> Settle on Campus, Both Sides Vouch
               </li>
             </ul>
           </div>
           <p className="num text-[0.64rem] uppercase tracking-[0.16em] text-paper/60">
-            Auth secured by Supabase · Session stored httpOnly
           </p>
         </div>
       </section>
@@ -99,14 +98,14 @@ export default function SignUpPage() {
       <section className="flex items-center px-4 py-12 sm:px-10">
         <form onSubmit={submit} className="w-full max-w-lg">
           <p className="num text-[0.66rem] uppercase tracking-[0.18em] text-green">
-            New to the ledger
+            New To The Ledger
           </p>
           <h2 className="display mt-2 text-[clamp(2.2rem,6vw,3.4rem)] uppercase">
-            Open an account
+            Open An Account
           </h2>
           <p className="mt-3 text-[0.92rem] text-ink/75">
-            Use the e-mail your school gave you. Your campus decides whose board you
-            read first.
+            Use The E-mail Your School Gave You. Your Campus Decides Whose Board You
+            Read First.
           </p>
 
           <div className="mt-8 space-y-5">
@@ -203,7 +202,7 @@ export default function SignUpPage() {
           <p className="mt-6 text-[0.86rem] text-ink/75">
             Already trading?{" "}
             <Link href="/signin" className="font-semibold text-green underline underline-offset-4">
-              Sign in
+              SIGN IN
             </Link>
           </p>
         </form>

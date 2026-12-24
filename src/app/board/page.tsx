@@ -124,7 +124,7 @@ function Board() {
     return (
       <div className="mx-auto max-w-[1500px] px-6 py-24">
         <p className="num text-[0.7rem] uppercase tracking-[0.18em] text-warm">
-          Opening the ledger…
+          Opening the Ledger…
         </p>
       </div>
     );
@@ -139,7 +139,7 @@ function Board() {
             {user.university} · {user.level ?? "Student"}
           </p>
           <h1 className="display mt-1.5 text-[clamp(2rem,5vw,3.4rem)] uppercase">
-            The board
+            The Board
           </h1>
         </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-2">
@@ -174,7 +174,7 @@ function Board() {
           onChange={(e) => setCampus(e.target.value)}
           className="keyline-thin bg-receipt px-3 py-2 text-[0.8rem] outline-none focus:border-green"
         >
-          <option value="">All campuses</option>
+          <option value="">All Campuses</option>
           {CAMPUSES.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -217,15 +217,15 @@ function Board() {
           {mine.length === 0 ? (
             <div className="mt-4 border-2 border-dashed border-ink/40 p-6 text-center">
               <Glyph name="box" className="mx-auto h-9 w-9 text-warm" />
-              <p className="mt-3 text-[0.92rem] font-medium">Your side is blank.</p>
+              <p className="mt-3 text-[0.92rem] font-medium">Your Side is Blank.</p>
               <p className="mt-1 text-[0.84rem] text-warm">
-                Nothing on the ledger yet — post one thing you can spare.
+                Post One Thing You Can Spare.
               </p>
               <Link
                 href="/compose"
                 className="keyline stamp-shadow-sm mt-4 inline-block bg-green px-5 py-2.5 text-[0.74rem] font-bold uppercase tracking-[0.14em] text-paper transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
               >
-                Post an item
+                Post an Item
               </Link>
             </div>
           ) : (
@@ -285,7 +285,7 @@ function Board() {
                   href="/compose"
                   className="keyline block bg-paper px-4 py-3 text-center text-[0.74rem] font-bold uppercase tracking-[0.14em] transition-colors hover:bg-gold"
                 >
-                  + Post another
+                  + Post Another
                 </Link>
               </li>
             </ul>
@@ -296,7 +296,7 @@ function Board() {
         <aside className="relative lg:border-x-2 lg:border-ink">
           <div className="sticky top-28 flex flex-row items-center justify-between gap-4 border-y-2 border-ink bg-panel px-4 py-4 lg:flex-col lg:justify-start lg:border-0 lg:px-0 lg:py-8">
             <span className="vertical-label hidden text-[0.6rem] font-semibold uppercase tracking-[0.34em] text-warm lg:block">
-              Match index
+              Match Index
             </span>
             <AnimatePresence mode="wait">
               <motion.div
@@ -327,7 +327,7 @@ function Board() {
           </div>
 
           <p className="hidden px-3 pt-5 text-center text-[0.74rem] leading-snug text-warm lg:block">
-            Reciprocity first, then campus, then condition. Hover a row to score it.
+            Reciprocity first, then Campus, then Condition. Hover a Row to Score it.
           </p>
         </aside>
 
@@ -336,7 +336,7 @@ function Board() {
           <RailHead n="C" title="You get" hint={`${ranked.length} offers ranked`} />
           {!give ? (
             <div className="mt-4 border-2 border-dashed border-ink/40 p-6 text-center text-[0.9rem] text-warm">
-              Pick something on the left first — every score is measured against it.
+              Pick something on the left first. Every score is measured against it.
             </div>
           ) : (
             <ul className="mt-2">
@@ -408,7 +408,7 @@ function Board() {
                               >
                                 <div className="mt-3 border-2 border-ink bg-receipt p-3">
                                   <label className="num block text-[0.62rem] uppercase tracking-[0.14em] text-warm">
-                                    Opening line (optional)
+                                    Opening Line (optional)
                                   </label>
                                   <input
                                     autoFocus
@@ -423,7 +423,7 @@ function Board() {
                                       onClick={() => propose(it)}
                                       className="keyline-thin bg-green px-4 py-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-paper hover:bg-green-light"
                                     >
-                                      Stamp it
+                                      Stamp It
                                     </button>
                                     <button
                                       onClick={() => {
