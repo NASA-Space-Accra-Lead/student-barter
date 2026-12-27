@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users, type User } from "@/db/schema";
 import { supabaseUserFromToken } from "@/lib/supabase";
+import { isAdminUser } from "@/lib/admin-access";
 
 export { hashPassword, verifyPassword } from "@/lib/password";
 
@@ -98,4 +99,10 @@ export async function getSession(): Promise<User | null> {
 /** Route-handler guard: returns the session user or a 401-style null. */
 export async function requireSession(): Promise<User | null> {
   return getSession();
+}
+
+/** Route-handler guard for the back office: session must be an admin. */
+export async function requireAdmin(): Promise<User | null> {
+  const user = await getSession();
+  return user && isAdminUser(user) ? user : null;
 }

@@ -63,6 +63,7 @@ Demo account (local mode): `ama.serwaa@st.knust.edu.gh` / `gari2026` — or use
 | `/compose`   | Post an item with a live listing preview                      |
 | `/offers`    | Deal slips: accept / decline / settle + message threads        |
 | `/profile`   | Trust card, entries, edits, vouched-by list                   |
+| `/admin`     | Administrator dashboard (allowlisted e-mails only, see below) |
 
 ## API
 
@@ -79,7 +80,43 @@ GET    /api/messages      ?offerId=
 POST   /api/messages      { offerId, body }
 GET    /api/profile       profile + entries + partners
 PATCH  /api/profile       { name, bio, university, level }
+GET    /api/admin/overview ?range=7|30|90|all   dashboard data (admin only)
+GET    /api/admin/report   ?range=30&format=csv|json   report export (admin only)
+POST   /api/admin/moderate { action: verify-user | remove-item, … } (admin only)
 ```
+
+## Administrator dashboard
+
+`/admin` is a back-office ledger for whoever operates Barter Hall. It shows:
+
+- **KPIs** — students, items listed, swap proposals, messages, each with its
+  change vs the previous period; plus verification rate, completion and
+  acceptance rates, average rating, and items per student.
+- **Activity trend** — signups, listings, proposals and messages over time
+  (daily for 7/30-day ranges, weekly for 90 days, monthly for all time).
+  Click a legend chip to isolate a series.
+- **Campus activity, offer pipeline, supply vs demand by category, top
+  traders, rating distribution, condition mix, and a recent-activity feed.**
+- **Needs attention** — unverified students (verify in one click) and
+  proposals still waiting on a response.
+- **People / Listings / Swaps tables** — search, filter, verify/unverify
+  students, and remove listings (with the swaps/messages attached, via the
+  schema's cascade).
+- **Reports** — a printable activity report for the selected period, plus
+  **CSV** and **JSON** downloads from `GET /api/admin/report`.
+
+Access is granted by e-mail allowlist, not a database role, so no migration
+is needed:
+
+```bash
+# .env — comma-separated; unset disables the back office entirely
+ADMIN_EMAILS=you@example.edu.gh,ops@example.edu.gh
+```
+
+Signed-in users not on the list get a 403 from every `/api/admin/*` route and
+an "Access denied" panel at `/admin`; the Admin nav link (05) only appears
+for allowlisted accounts. In local demo mode the seeded account
+`ama.serwaa@st.knust.edu.gh` is the administrator.
 
 ## Match score
 
