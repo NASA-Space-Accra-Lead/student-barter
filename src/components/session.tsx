@@ -21,12 +21,14 @@ export type SessionUser = {
   vouches: number;
   swapsCompleted: number;
   rating: number;
+  isAdmin?: boolean;
 };
 
 type Ctx = {
   user: SessionUser | null;
   loading: boolean;
   supabase: boolean;
+  isAdmin: boolean;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -35,6 +37,7 @@ const SessionContext = createContext<Ctx>({
   user: null,
   loading: true,
   supabase: false,
+  isAdmin: false,
   refresh: async () => {},
   signOut: async () => {},
 });
@@ -43,6 +46,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [supabase, setSupabase] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -50,6 +54,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const json = await res.json();
       setUser(json.user ?? null);
       setSupabase(Boolean(json.supabase));
+      setIsAdmin(Boolean(json.user?.isAdmin));
     } catch {
       setUser(null);
     } finally {
@@ -64,6 +69,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ action: "signout" }),
     });
     setUser(null);
+    setIsAdmin(false);
     window.location.href = "/";
   }, []);
 
@@ -72,7 +78,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   return (
-    <SessionContext.Provider value={{ user, loading, supabase, refresh, signOut }}>
+    <SessionContext.Provider value={{ user, loading, supabase, isAdmin, refresh, signOut }}>
       {children}
     </SessionContext.Provider>
   );

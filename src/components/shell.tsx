@@ -6,15 +6,18 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Tick, Wordmark } from "@/components/marks";
 import { useSession } from "@/components/session";
 
-const NAV = [
+type NavItem = { href: string; label: string; n: string; adminOnly?: boolean };
+
+const NAV: NavItem[] = [
   { href: "/board", label: "Board", n: "01" },
   { href: "/compose", label: "Post item", n: "02" },
   { href: "/offers", label: "Swaps", n: "03" },
   { href: "/profile", label: "Profile", n: "04" },
+  { href: "/admin", label: "Admin", n: "05", adminOnly: true },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { user, loading, signOut, supabase } = useSession();
+  const { user, loading, signOut, supabase, isAdmin } = useSession();
   const pathname = usePathname();
   const [pending, setPending] = useState(0);
 
@@ -49,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="ml-auto hidden items-center gap-1 md:flex">
-            {NAV.map((n) => {
+            {NAV.filter((n) => !n.adminOnly || isAdmin).map((n) => {
               const active = pathname.startsWith(n.href);
               return (
                 <Link
@@ -115,7 +118,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
         {/* mobile nav strip */}
         <div className="flex overflow-x-auto border-t border-ink/20 md:hidden">
-          {NAV.map((n) => (
+          {NAV.filter((n) => !n.adminOnly || isAdmin).map((n) => (
             <Link
               key={n.href}
               href={n.href}

@@ -27,7 +27,7 @@ export default function SignInPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not sign in");
-      router.push("/board");
+      router.push(json.user?.isAdmin ? "/admin" : "/board");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in");

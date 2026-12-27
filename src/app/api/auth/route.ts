@@ -12,6 +12,7 @@ import {
 import { getSupabaseServer, supabaseConfigured } from "@/lib/supabase";
 import { CAMPUSES } from "@/lib/match";
 import { checkSignup } from "@/lib/validate";
+import { isAdminUser } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,10 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ user: null });
   const { passwordHash: _ph, ...safe } = session;
-  return NextResponse.json({ user: safe, supabase: supabaseConfigured });
+  return NextResponse.json({
+    user: { ...safe, isAdmin: isAdminUser(session) },
+    supabase: supabaseConfigured,
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -136,7 +140,7 @@ export async function POST(req: NextRequest) {
     await setSession(sbToken ? { sb: sbToken } : { uid: profile.id });
     const { passwordHash: _ph, ...safe } = profile;
     return NextResponse.json({
-      user: safe,
+      user: { ...safe, isAdmin: isAdminUser(profile) },
       notice: sb && !sbToken ? "Supabase e-mail confirmation is pending — a local session was issued so you can continue." : undefined,
     });
   }
@@ -168,7 +172,7 @@ export async function POST(req: NextRequest) {
       }
       await setSession({ uid: existing.id });
       const { passwordHash: _ph, ...safe } = existing;
-      return NextResponse.json({ user: safe });
+      return NextResponse.json({ user: { ...safe, isAdmin: isAdminUser(existing) } });
     }
 
     const profile = await ensureLocalProfile({
@@ -181,7 +185,7 @@ export async function POST(req: NextRequest) {
     });
     await setSession({ sb: sbToken });
     const { passwordHash: _ph, ...safe } = profile;
-    return NextResponse.json({ user: safe });
+    return NextResponse.json({ user: { ...safe, isAdmin: isAdminUser(profile) } });
   }
 
   return NextResponse.json({ error: "Unknown action." }, { status: 400 });
