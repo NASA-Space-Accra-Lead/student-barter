@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { checkSignup } from "@/lib/validate";
 import {
   clearSession,
   getSession,
@@ -97,8 +98,12 @@ export async function POST(req: NextRequest) {
 
   /* -------------------------------------------------------------- sign up */
   if (action === "signup") {
-    if (name.length < 2) {
-      return NextResponse.json({ error: "Tell us your name so partners know who to meet." }, { status: 400 });
+        const problem = checkSignup({
+      name, email, password, university,
+      want: String(body.want ?? "").trim(),
+    });
+    
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
     }
         const [taken] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (taken) {

@@ -68,7 +68,7 @@ export default function SignUpPage() {
           <Mark className="h-12 w-12" />
           <div>
             <p className="num text-[0.66rem] uppercase tracking-[0.18em] text-gold">
-              Enrollment · {new Date().getFullYear()} academic year
+              Enrollment · {new Date().getFullYear()} Academic Year
             </p>
             <h1 className="display mt-4 text-[clamp(2rem,3.6vw,3.4rem)] uppercase">
               One account.
@@ -111,12 +111,16 @@ export default function SignUpPage() {
           <div className="mt-8 space-y-5">
             <Field label="Full name">
               <input
-                required
-                value={form.name}
-                onChange={set("name")}
-                placeholder="Ama Serwaa"
-                className="w-full bg-receipt px-4 py-3 text-[0.95rem] outline-none"
-              />
+  required
+  value={form.name}
+  onChange={set("name")}
+  placeholder="Ama Serwaa"
+  className="w-full bg-receipt px-4 py-3 text-[0.95rem] outline-none"
+  maxLength={60}
+  pattern="\p{L}[\p{L}\p{M}'’ .\-]{1,59}"
+  title="Letters, spaces, apostrophes and hyphens only"
+/>
+              
             </Field>
 
             <Field label="School e-mail">
