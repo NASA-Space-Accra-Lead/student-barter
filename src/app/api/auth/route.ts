@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { checkSignup } from "@/lib/validate";
 import {
   clearSession,
   getSession,
@@ -12,6 +11,7 @@ import {
 } from "@/lib/auth";
 import { getSupabaseServer, supabaseConfigured } from "@/lib/supabase";
 import { CAMPUSES } from "@/lib/match";
+import { checkSignup } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -26,11 +26,7 @@ async function ensureLocalProfile(opts: {
   wantCategory?: string | null;
 }) {
   if (opts.supabaseId) {
-    const [bySb] = await db
-      .select()
-      .from(users)
-      .where(eq(users.supabaseId, opts.supabaseId))
-      .limit(1);
+    const [bySb] = await db.select().from(users).where(eq(users.supabaseId, opts.supabaseId)).limit(1);
     if (bySb) return bySb;
   }
   const [byEmail] = await db.select().from(users).where(eq(users.email, opts.email)).limit(1);
@@ -74,14 +70,13 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}) as Record<string, unknown>);
   const action = String(body.action ?? "");
 
-  /* ------------------------------------------------------------ sign out */
+  /* sign out */
   if (action === "signout") {
     await clearSession();
     const sb = getSupabaseServer();
     if (sb) await sb.auth.signOut().catch(() => undefined);
     return NextResponse.json({ ok: true });
   }
-
 
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
@@ -96,22 +91,21 @@ export async function POST(req: NextRequest) {
   const university = String(body.university ?? "").trim() || CAMPUSES[0];
   const level = String(body.level ?? "").trim() || null;
 
-  /* -------------------------------------------------------------- sign up */
+  /* sign up */
   if (action === "signup") {
-        const problem = checkSignup({
-      name, email, password, university,
-      want: String(body.want ?? "").trim(),
-    });
     
+    const want = String(body.want ?? "").trim();
+    const problem = checkSignup({ name, email, password, university, want });
     if (problem) return NextResponse.json({ error: problem }, { status: 400 });
-    }
-        const [taken] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+
+    const [taken] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (taken) {
       return NextResponse.json(
         { error: "An account with this email already exists. Please sign in." },
         { status: 409 },
       );
     }
+
     const sb = getSupabaseServer();
     let sbToken: string | null = null;
     let sbId: string | undefined;
@@ -136,7 +130,7 @@ export async function POST(req: NextRequest) {
       level,
       passwordHash: hashPassword(password),
       verified: Boolean(sbToken),
-      wantCategory: String(body.want ?? "").trim() || null,
+      wantCategory: want || null,
     });
 
     await setSession(sbToken ? { sb: sbToken } : { uid: profile.id });
@@ -147,7 +141,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  /* -------------------------------------------------------------- sign in */
+  /* sign in */
   if (action === "signin") {
     const sb = getSupabaseServer();
     let sbToken: string | null = null;
