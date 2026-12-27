@@ -8,6 +8,20 @@ import { Shell } from "@/components/shell";
 import { useSession } from "@/components/session";
 import { CAMPUSES, CATEGORIES, CONDITIONS } from "@/lib/match";
 
+const MARK_LABELS: Record<string, string> = {
+  soap: "Soap / toiletries",
+  food: "Food",
+  mug: "Drinks",
+  bolt: "Electronics",
+  book: "Books and notes",
+  shirt: "Clothing",
+  key: "Keys and locks",
+  signal: "Airtime and data",
+  pen: "Stationery",
+  box: "Other items",
+  drop: "Liquids and tissue",
+};
+
 export default function ComposePage() {
   return (
     <Shell>
@@ -89,7 +103,7 @@ function Compose() {
           href="/board"
           className="num text-[0.7rem] uppercase tracking-[0.14em] text-warm underline underline-offset-4 hover:text-ink"
         >
-          ← Back to the board
+          ← Back To The Board
         </Link>
       </div>
 
@@ -154,7 +168,8 @@ function Compose() {
                   key={k}
                   type="button"
                   onClick={() => setF((s) => ({ ...s, glyph: k }))}
-                  aria-label={k}
+                 title={MARK_LABELS[k]}
+                 aria-label={MARK_LABELS[k]}
                   className={`flex h-14 w-14 items-center justify-center border-2 transition-colors ${
                     f.glyph === k
                       ? "border-ink bg-gold"
@@ -165,6 +180,9 @@ function Compose() {
                 </button>
               ))}
             </div>
+            <p className="num mt-2 text-[0.72rem] uppercase tracking-[0.12em] text-warm">
+             Selected: {MARK_LABELS[f.glyph]}
+               </p>
           </Block>
 
           <Block n="03" title="What do you want back?">
@@ -262,9 +280,9 @@ function Compose() {
               House rules
             </p>
             <ul className="mt-2 space-y-1.5 text-[0.83rem] text-ink/75">
-              <li>— Meet in a public campus spot, daylight hours.</li>
-              <li>— Agree the swap before you travel.</li>
-              <li>— Mark it settled only after both sides hand over.</li>
+              <li>— Meet in a Public Campus Spot, Daylight Hours.</li>
+              <li>— Agree on the Swap Before you Meet.</li>
+              <li>— Mark it Settled ONLY After Both Sides Handed Over.</li>
             </ul>
           </div>
         </aside>
