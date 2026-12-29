@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { listMessages, sendMessage } from "@/lib/store";
+import { ContactSharingBlockedError } from "@/lib/contact-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,15 @@ export async function POST(req: NextRequest) {
   if (!body.offerId || !text) {
     return NextResponse.json({ error: "Write a message first." }, { status: 400 });
   }
-  const created = await sendMessage(String(body.offerId), session.id, text);
+  let created: Awaited<ReturnType<typeof sendMessage>>;
+  try {
+    created = await sendMessage(String(body.offerId), session.id, text);
+  } catch (e) {
+    if (e instanceof ContactSharingBlockedError) {
+      return NextResponse.json({ error: e.message }, { status: 400 });
+    }
+    throw e;
+  }
   if (!created) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
   return NextResponse.json({ message: created });
 }

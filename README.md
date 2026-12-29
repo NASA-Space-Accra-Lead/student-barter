@@ -146,6 +146,19 @@ Location handling follows Ghana's Data Protection Act, 2012 (Act 843)
 consent expectations; before launch, add the privacy notice for this feature
 and check any Data Protection Commission registration obligations.
 
+### Keeping conversations in Barter Hall
+
+Chat messages and swap-proposal notes are checked server-side
+(`src/lib/contact-guard.ts`, enforced in `sendMessage`/`createOffer`) for
+phone numbers (Ghanaian local and international formats, spaced/dashed or
+even spelled out in words), external links, e-mail addresses and social
+handles. Hits are rejected with an explanation and never stored, and the
+composer warns while typing. Ordinary numbers — quantities, room numbers,
+prices, times — are unaffected. This blocks casual off-app contact sharing;
+determined evasion (splitting digits across messages, letter-for-digit
+substitutions) can still slip through, so treat it as friction plus a clear
+norm, not a guarantee.
+
 ## Match score
 
 `src/lib/match.ts` ranks a swap 12–99 deterministically: reciprocity (they want what I

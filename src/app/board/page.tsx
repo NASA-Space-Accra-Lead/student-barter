@@ -9,6 +9,7 @@ import { Shell } from "@/components/shell";
 import { useSession } from "@/components/session";
 import { CAMPUSES, CATEGORIES, matchScore } from "@/lib/match";
 import { bandLabel, type DistanceBand } from "@/lib/privacy";
+import { CONTACT_BLOCK_MESSAGE, findContactSharing } from "@/lib/contact-guard";
 
 type Owner = {
   id: string;
@@ -103,6 +104,10 @@ function Board() {
   async function propose(item: Item) {
     if (!give) return;
     setError(null);
+    if (note && findContactSharing(note)) {
+      setError(CONTACT_BLOCK_MESSAGE);
+      return;
+    }
     setProposing(item.id);
     try {
       const res = await fetch("/api/offers", {

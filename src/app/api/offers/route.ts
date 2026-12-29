@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { createOffer, listOffers, updateOffer } from "@/lib/store";
+import { ContactSharingBlockedError } from "@/lib/contact-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,10 @@ export async function POST(req: NextRequest) {
       body.note ?? "",
     );
     return NextResponse.json({ offer });
-  } catch {
+  } catch (e) {
+    if (e instanceof ContactSharingBlockedError) {
+      return NextResponse.json({ error: e.message }, { status: 400 });
+    }
     return NextResponse.json({ error: "That swap could not be proposed." }, { status: 400 });
   }
 }
