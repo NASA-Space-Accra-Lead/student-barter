@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Glyph, Tick } from "@/components/marks";
 import { Shell } from "@/components/shell";
@@ -40,6 +40,7 @@ type OfferRow = {
   mine: Item;
   theirs: Item;
   partner: Item["owner"];
+  typing: boolean;
 };
 
 type Msg = {
@@ -48,6 +49,8 @@ type Msg = {
   createdAt: string;
   mine: boolean;
   sender: string;
+  /** Local-only: optimistic bubble not yet confirmed by the server. */
+  pending?: boolean;
 };
 
 const TABS = ["All", "Needs your reply", "Agreed", "Settled"] as const;
@@ -72,7 +75,10 @@ function Offers() {
   const load = useCallback(() => {
     fetch("/api/offers", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { offers: [] }))
-      .then((j) => setRows((j.offers ?? []) as OfferRow[]))
+      .then((j) => {
+        setRows((j.offers ?? []) as OfferRow[]);
+        setError(null);
+      })
       .catch(() => setError("Could not load your swaps."));
   }, []);
 
@@ -82,6 +88,13 @@ function Offers() {
 
   useEffect(() => {
     if (user) load();
+  }, [user, load]);
+
+  // Keep the inbox fresh — new slips, status changes and typing alike.
+  useEffect(() => {
+    if (!user) return;
+    const t = setInterval(load, 4000);
+    return () => clearInterval(t);
   }, [user, load]);
 
   async function act(id: string, action: "accept" | "decline" | "complete") {
@@ -246,6 +259,20 @@ function Offers() {
                 <div className="min-w-[200px] flex-1">
                   <p className="num text-[0.62rem] uppercase tracking-[0.14em] text-warm">
                     With {r.partner.name} · {r.partner.university}
+                    {r.typing && (
+                      <span className="ml-2 inline-flex items-center gap-1.5 font-bold normal-case text-green">
+                        typing
+                        <span className="flex gap-[3px]" aria-hidden="true">
+                          {[0, 1, 2].map((i) => (
+                            <span
+                              key={i}
+                              className="h-1 w-1 animate-bounce bg-green"
+                              style={{ animationDelay: `${i * 150}ms` }}
+                            />
+                          ))}
+                        </span>
+                      </span>
+                    )}
                   </p>
                   <p className="mt-1 flex items-center gap-1.5 text-[0.9rem]">
                     {r.partner.verified && <Tick className="h-3.5 w-3.5 text-green" />}
@@ -361,16 +388,65 @@ function Thread({ offerId }: { offerId: string }) {
   const [text, setText] = useState("");
   const [sendError, setSendError] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [typingWho, setTypingWho] = useState<string[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const beatAt = useRef(0);
+  const beatOn = useRef(false);
 
-  useEffect(() => {
-    fetch(`/api/messages?offerId=${offerId}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((j) => {
-        setMsgs(j.messages ?? []);
-        setState("ready");
-      })
-      .catch(() => setState("error"));
+  // Typing heartbeat (throttled): tells the other side "still typing"
+  // without spamming the server. The server-side entry expires after a
+  // few seconds, so closing the tab clears the indicator by itself.
+  const beat = useCallback(
+    (on: boolean, force = false) => {
+      const now = Date.now();
+      if (on && !force && beatOn.current && now - beatAt.current < 2500) return;
+      beatOn.current = on;
+      beatAt.current = now;
+      fetch("/api/messages/typing", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ offerId, typing: on }),
+        keepalive: true,
+      }).catch(() => undefined);
+    },
+    [offerId],
+  );
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/messages?offerId=${offerId}`, { cache: "no-store" });
+      if (!r.ok) throw new Error("load");
+      const j = await r.json();
+      const server = (j.messages ?? []) as Msg[];
+      // Server list + any of my optimistic bubbles not yet confirmed.
+      setMsgs((prev) => [
+        ...server,
+        ...prev.filter((m) => m.pending && !server.some((s) => s.id === m.id)),
+      ]);
+      setTypingWho(Array.isArray(j.typing) ? j.typing : []);
+      setState("ready");
+    } catch {
+      setState((s) => (s === "ready" ? s : "error"));
+    }
   }, [offerId]);
+
+  // Initial load, then poll so new messages and typing appear live.
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => {
+      if (!document.hidden) void load();
+    }, 3000);
+    return () => {
+      clearInterval(t);
+      beat(false, true);
+    };
+  }, [load, beat]);
+
+  // Keep the newest message / typing bubble in view.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [msgs, typingWho]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -381,11 +457,19 @@ function Thread({ offerId }: { offerId: string }) {
       return;
     }
     setSendError(null);
+    beat(false, true);
     setText("");
     const optimisticId = crypto.randomUUID();
     setMsgs((m) => [
       ...m,
-      { id: optimisticId, body, createdAt: new Date().toISOString(), mine: true, sender: "You" },
+      {
+        id: optimisticId,
+        body,
+        createdAt: new Date().toISOString(),
+        mine: true,
+        sender: "You",
+        pending: true,
+      },
     ]);
     try {
       const res = await fetch("/api/messages", {
@@ -395,11 +479,18 @@ function Thread({ offerId }: { offerId: string }) {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error ?? CONTACT_BLOCK_MESSAGE);
+      const realId = (j.message as { id?: string } | undefined)?.id;
+      if (realId) {
+        setMsgs((m) =>
+          m.map((x) => (x.id === optimisticId ? { ...x, id: realId, pending: false } : x)),
+        );
+      }
     } catch (err) {
       // Server refused it (or the network failed): unshow the optimistic
       // bubble, restore the draft and tell the sender why.
       setMsgs((m) => m.filter((x) => x.id !== optimisticId));
       setText(body);
+      beat(true, true);
       setSendError(err instanceof Error ? err.message : CONTACT_BLOCK_MESSAGE);
     }
   }
@@ -419,7 +510,7 @@ function Thread({ offerId }: { offerId: string }) {
           Thread · meet and settle on campus
         </p>
 
-        <div className="mt-3 max-h-64 space-y-3 overflow-y-auto pr-1">
+        <div ref={scrollRef} className="mt-3 max-h-64 space-y-3 overflow-y-auto pr-1">
           {state === "loading" && (
             <p className="num text-[0.7rem] text-warm">Loading thread…</p>
           )}
@@ -444,6 +535,26 @@ function Thread({ offerId }: { offerId: string }) {
               <p className="mt-0.5 text-[0.9rem] break-words">{m.body}</p>
             </div>
           ))}
+          {typingWho.map((name) => (
+            <div
+              key={name}
+              className="max-w-[80%] border-2 border-ink bg-receipt px-3 py-2"
+              aria-label={`${name} is typing`}
+            >
+              <p className="num text-[0.6rem] uppercase tracking-[0.12em] text-warm">
+                {name} is typing
+              </p>
+              <p className="mt-1.5 flex gap-1" aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="h-1.5 w-1.5 animate-bounce bg-ink/60"
+                    style={{ animationDelay: `${i * 160}ms` }}
+                  />
+                ))}
+              </p>
+            </div>
+          ))}
         </div>
 
         <form onSubmit={send} className="mt-4 flex gap-2">
@@ -452,7 +563,9 @@ function Thread({ offerId }: { offerId: string }) {
             onChange={(e) => {
               setText(e.target.value);
               setSendError(null);
+              beat(e.target.value.trim().length > 0);
             }}
+            onBlur={() => beat(false, true)}
             placeholder="Suggest a meeting point…"
             className="keyline-thin min-w-0 flex-1 bg-receipt px-3 py-2.5 text-[0.9rem] outline-none focus:border-green"
           />

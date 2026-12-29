@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { listMessages, sendMessage } from "@/lib/store";
+import { listMessages, sendMessage, typingNames } from "@/lib/store";
 import { ContactSharingBlockedError } from "@/lib/contact-guard";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +9,12 @@ export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   const offerId = req.nextUrl.searchParams.get("offerId");
-  if (!offerId) return NextResponse.json({ messages: [] });
-  return NextResponse.json({ messages: await listMessages(offerId, session.id) });
+  if (!offerId) return NextResponse.json({ messages: [], typing: [] });
+  const [messages, typing] = await Promise.all([
+    listMessages(offerId, session.id),
+    typingNames(offerId, session.id),
+  ]);
+  return NextResponse.json({ messages, typing });
 }
 
 export async function POST(req: NextRequest) {
