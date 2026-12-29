@@ -207,6 +207,10 @@ export default function SignUpPage() {
             By opening a ledger you agree to our{" "}
             <Link href="/privacy" className="font-semibold text-green underline underline-offset-4">
               Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/terms" className="font-semibold text-green underline underline-offset-4">
+              Terms of Service
             </Link>
             .
           </p>
