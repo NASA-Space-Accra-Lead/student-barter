@@ -2,6 +2,13 @@ import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { items, messages, offers, users, type Item, type User } from "@/db/schema";
 import { matchScore, type Matchable } from "@/lib/match";
+import {
+  displayName,
+  distanceBand,
+  makeHandle,
+  roundCoord,
+  type DistanceBand,
+} from "@/lib/privacy";
 import { hashPassword } from "@/lib/password";
 
 /** Password shared by every seeded demo account. */
@@ -9,9 +16,28 @@ export const DEMO_PASSWORD = "gari2026";
 
 /* ------------------------------------------------------------------ seeding */
 
-const SEED_USERS: Array<
-  Omit<User, "id" | "createdAt" | "supabaseId" | "passwordHash" | "wantCategory">
-> = [
+type SeedUser = Omit<
+  User,
+  | "id"
+  | "createdAt"
+  | "supabaseId"
+  | "passwordHash"
+  | "wantCategory"
+  | "nickname"
+  | "anonymous"
+  | "hall"
+  | "lat"
+  | "lng"
+  | "locationUpdatedAt"
+> & {
+  nickname?: string | null;
+  anonymous?: boolean;
+  hall?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+};
+
+const SEED_USERS: SeedUser[] = [
   {
     email: "ama.serwaa@st.knust.edu.gh",
     name: "Ama Serwaa",
@@ -22,6 +48,11 @@ const SEED_USERS: Array<
     vouches: 12,
     swapsCompleted: 9,
     rating: 482,
+    nickname: null,
+    anonymous: false,
+    hall: "Unity Hall",
+    lat: 6.67,
+    lng: -1.61,
   },
   {
     email: "kwesi.boateng@st.ug.edu.gh",
@@ -33,6 +64,11 @@ const SEED_USERS: Array<
     vouches: 8,
     swapsCompleted: 6,
     rating: 465,
+    nickname: null,
+    anonymous: false,
+    hall: "Legon Hall",
+    lat: 5.63,
+    lng: -0.18,
   },
   {
     email: "fatima.alhassan@sts.upsc.edu.gh",
@@ -44,6 +80,11 @@ const SEED_USERS: Array<
     vouches: 5,
     swapsCompleted: 3,
     rating: 470,
+    nickname: null,
+    anonymous: false,
+    hall: null,
+    lat: 9.4,
+    lng: -0.85,
   },
   {
     email: "kofi.mensah@st.ucc.edu.gh",
@@ -55,6 +96,11 @@ const SEED_USERS: Array<
     vouches: 15,
     swapsCompleted: 14,
     rating: 491,
+    nickname: null,
+    anonymous: false,
+    hall: "Atlantic Hall",
+    lat: 5.1,
+    lng: -1.29,
   },
   {
     email: "abena.owusu@ashesi.edu.gh",
@@ -66,6 +112,11 @@ const SEED_USERS: Array<
     vouches: 4,
     swapsCompleted: 2,
     rating: 440,
+    nickname: "Cocoa Owl 23",
+    anonymous: true,
+    hall: "Harmattan Hostel",
+    lat: 5.76,
+    lng: -0.2,
   },
   {
     email: "yaw.danso@st.gimpa.edu.gh",
@@ -77,6 +128,11 @@ const SEED_USERS: Array<
     vouches: 7,
     swapsCompleted: 5,
     rating: 458,
+    nickname: null,
+    anonymous: false,
+    hall: null,
+    lat: 5.6,
+    lng: -0.19,
   },
 ];
 
@@ -139,6 +195,12 @@ export async function ensureSeed(): Promise<void> {
         ...u,
         wantCategory: seedWants[i] ?? "Foodstuff",
         passwordHash: hashPassword(DEMO_PASSWORD),
+        nickname: u.nickname ?? makeHandle(),
+        hall: u.hall ?? null,
+        lat: u.lat != null ? roundCoord(u.lat) : null,
+        lng: u.lng != null ? roundCoord(u.lng) : null,
+        locationUpdatedAt:
+          u.lat != null && u.lng != null ? new Date() : null,
       })
       .returning();
     if (row) inserted.push(row);
@@ -155,6 +217,7 @@ export async function ensureSeed(): Promise<void> {
 
 export type PublicUser = {
   id: string;
+  /** Real name, or the nickname when the student posts anonymously and the name is not revealed in this context. */
   name: string;
   university: string;
   level: string | null;
@@ -162,9 +225,38 @@ export type PublicUser = {
   vouches: number;
   swapsCompleted: number;
   rating: number;
+  /** True when this student posts under a nickname. */
+  isAnonymous: boolean;
 };
 
-export type BoardItem = Item & { owner: PublicUser };
+export type BoardItem = Item & {
+  owner: PublicUser;
+  /** Coarse distance band relative to the viewer; null when nothing can be said or for your own items. */
+  distanceBand?: DistanceBand | null;
+};
+
+/**
+ * Server-side projection of a user for other students. Masking happens
+ * here — the real name simply never leaves the server in masked contexts.
+ * `revealRealName` is only true for the two parties of an agreed/settled
+ * swap (see hydrate/listMessages/getProfile).
+ */
+export function toPublicUser(
+  u: typeof users.$inferSelect,
+  revealRealName = false,
+): PublicUser {
+  return {
+    id: u.id,
+    name: displayName(u, revealRealName),
+    university: u.university,
+    level: u.level,
+    verified: u.verified,
+    vouches: u.vouches,
+    swapsCompleted: u.swapsCompleted,
+    rating: u.rating,
+    isAnonymous: u.anonymous,
+  };
+}
 
 export type BoardFilters = {
   campus?: string;
@@ -184,18 +276,21 @@ export async function getBoard(
     .innerJoin(users, eq(items.ownerId, users.id))
     .orderBy(desc(items.createdAt));
 
-  const toPublic = (u: typeof users.$inferSelect): PublicUser => ({
-    id: u.id,
-    name: u.name,
-    university: u.university,
-    level: u.level,
-    verified: u.verified,
-    vouches: u.vouches,
-    swapsCompleted: u.swapsCompleted,
-    rating: u.rating,
-  });
+  // The landing page calls getBoard("") for guests — only look the viewer
+  // up for a well-formed uuid, otherwise bands simply stay null.
+  const viewer =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)
+      ? ((await db.select().from(users).where(eq(users.id, userId)).limit(1))[0] ?? null)
+      : null;
 
-  const all: BoardItem[] = rows.map((r) => ({ ...r.item, owner: toPublic(r.owner) }));
+  const all: BoardItem[] = rows.map((r) => ({
+    ...r.item,
+    owner: toPublicUser(r.owner),
+    distanceBand:
+      viewer && r.owner.id !== userId
+        ? distanceBand(viewer, r.owner, r.item.campus)
+        : null,
+  }));
   const matches = (i: BoardItem) => {
     if (filters.campus && i.campus !== filters.campus) return false;
     if (filters.category && i.category !== filters.category) return false;
@@ -212,7 +307,10 @@ export async function getBoard(
   return { mine, others, stats: await getStats() };
 }
 
-export async function getItem(id: string): Promise<BoardItem | null> {
+export async function getItem(
+  id: string,
+  opts: { revealOwnerName?: boolean } = {},
+): Promise<BoardItem | null> {
   const [row] = await db
     .select({ item: items, owner: users })
     .from(items)
@@ -222,16 +320,8 @@ export async function getItem(id: string): Promise<BoardItem | null> {
   if (!row) return null;
   return {
     ...row.item,
-    owner: {
-      id: row.owner.id,
-      name: row.owner.name,
-      university: row.owner.university,
-      level: row.owner.level,
-      verified: row.owner.verified,
-      vouches: row.owner.vouches,
-      swapsCompleted: row.owner.swapsCompleted,
-      rating: row.owner.rating,
-    },
+    owner: toPublicUser(row.owner, opts.revealOwnerName ?? false),
+    distanceBand: null,
   };
 }
 
@@ -295,7 +385,14 @@ export type OfferRow = {
 };
 
 async function hydrate(row: typeof offers.$inferSelect, me: string): Promise<OfferRow | null> {
-  const [mine, theirs] = await Promise.all([getItem(row.offerItemId), getItem(row.wantItemId)]);
+  // Real names are revealed to the other side only once a swap is agreed;
+  // a merely-proposed swap keeps pseudonyms, so sending a request can
+  // never unmask someone.
+  const reveal = row.status === "agreed" || row.status === "completed";
+  const [mine, theirs] = await Promise.all([
+    getItem(row.offerItemId, { revealOwnerName: reveal }),
+    getItem(row.wantItemId, { revealOwnerName: reveal }),
+  ]);
   if (!mine || !theirs) return null;
   const partnerId = row.proposerId === me ? row.responderId : row.proposerId;
   const partner = row.proposerId === me ? theirs.owner : mine.owner;
@@ -388,12 +485,14 @@ export async function listMessages(offerId: string, me: string) {
     .innerJoin(users, eq(messages.senderId, users.id))
     .where(eq(messages.offerId, offerId))
     .orderBy(messages.createdAt);
+  const reveal =
+    allowed[0].status === "agreed" || allowed[0].status === "completed";
   return rows.map((r) => ({
     id: r.m.id,
     body: r.m.body,
     createdAt: r.m.createdAt,
     mine: r.m.senderId === me,
-    sender: r.u.name,
+    sender: r.m.senderId === me ? r.u.name : displayName(r.u, reveal),
   }));
 }
 
@@ -441,20 +540,16 @@ export async function getProfile(userId: string) {
       related.flatMap((o) => [o.proposerId, o.responderId]).filter((id) => id !== userId),
     ),
   ];
+  const settledPartnerIds = new Set(
+    related
+      .filter((o) => o.status === "completed")
+      .flatMap((o) => [o.proposerId, o.responderId]),
+  );
   const unique = new Map<string, PublicUser>();
   if (partnerIds.length > 0) {
     const rows = await db.select().from(users).where(inArray(users.id, partnerIds));
     for (const p of rows) {
-      unique.set(p.id, {
-        id: p.id,
-        name: p.name,
-        university: p.university,
-        level: p.level,
-        verified: p.verified,
-        vouches: p.vouches,
-        swapsCompleted: p.swapsCompleted,
-        rating: p.rating,
-      });
+      unique.set(p.id, toPublicUser(p, settledPartnerIds.has(p.id)));
     }
   }
   return {
@@ -467,11 +562,60 @@ export async function getProfile(userId: string) {
   };
 }
 
-export async function updateProfile(
-  userId: string,
-  data: { name?: string; bio?: string; university?: string; level?: string },
-) {
-  const [row] = await db.update(users).set(data).where(eq(users.id, userId)).returning();
+export type ProfilePatch = {
+  name?: string;
+  bio?: string;
+  university?: string;
+  level?: string;
+  nickname?: string | null;
+  anonymous?: boolean;
+  hall?: string | null;
+  /** Rounded to a ~1 km grid before storage; null pair clears the location. */
+  lat?: number | null;
+  lng?: number | null;
+};
+
+export async function updateProfile(userId: string, data: ProfilePatch) {
+  const patch: Partial<User> = {};
+
+  if (data.name !== undefined) patch.name = data.name;
+  if (data.bio !== undefined) patch.bio = data.bio;
+  if (data.university !== undefined) patch.university = data.university;
+  if (data.level !== undefined) patch.level = data.level;
+
+  if (data.hall !== undefined) {
+    const hall = data.hall?.trim();
+    patch.hall = hall ? hall.slice(0, 60) : null;
+  }
+
+  if (data.anonymous !== undefined) patch.anonymous = data.anonymous;
+  if (data.nickname !== undefined) {
+    const nick = data.nickname?.trim();
+    patch.nickname = nick ? nick.slice(0, 40) : null;
+  }
+  if (data.anonymous === true && !patch.nickname) {
+    const [cur] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    // Keep any existing handle; only mint a new one when there is none.
+    patch.nickname = cur?.nickname?.trim() ? cur.nickname : makeHandle();
+  }
+
+  if (data.lat !== undefined || data.lng !== undefined) {
+    if (data.lat == null || data.lng == null) {
+      patch.lat = null;
+      patch.lng = null;
+      patch.locationUpdatedAt = null;
+    } else {
+      patch.lat = roundCoord(data.lat);
+      patch.lng = roundCoord(data.lng);
+      patch.locationUpdatedAt = new Date();
+    }
+  }
+
+  const [row] = await db.update(users).set(patch).where(eq(users.id, userId)).returning();
   return row ?? null;
 }
 

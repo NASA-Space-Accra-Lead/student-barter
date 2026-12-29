@@ -19,8 +19,22 @@ create table if not exists public.profiles (
   vouches         integer not null default 0,
   swaps_completed integer not null default 0,
   rating          integer not null default 0,   -- out of 500 (470 == 4.70)
+  nickname        text,                          -- pseudonym shown while anonymous is on
+  anonymous       boolean not null default false,
+  hall            text,                          -- free-text hall/hostel area
+  lat             double precision,              -- opt-in approx. location, rounded to ~1 km before storage
+  lng             double precision,
+  location_updated_at timestamptz,
   created_at      timestamptz not null default now()
 );
+
+-- For databases created before the privacy columns existed:
+alter table public.profiles add column if not exists nickname text;
+alter table public.profiles add column if not exists anonymous boolean not null default false;
+alter table public.profiles add column if not exists hall text;
+alter table public.profiles add column if not exists lat double precision;
+alter table public.profiles add column if not exists lng double precision;
+alter table public.profiles add column if not exists location_updated_at timestamptz;
 
 -- --------------------------------------------------------------------- items
 create table if not exists public.items (

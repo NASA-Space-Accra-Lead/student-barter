@@ -13,6 +13,7 @@ import { getSupabaseServer, supabaseConfigured } from "@/lib/supabase";
 import { CAMPUSES } from "@/lib/match";
 import { checkSignup } from "@/lib/validate";
 import { isAdminUser } from "@/lib/admin-access";
+import { makeHandle } from "@/lib/privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ async function ensureLocalProfile(opts: {
       passwordHash: opts.passwordHash ?? null,
       verified: opts.verified ?? false,
       wantCategory: opts.wantCategory ?? null,
+      nickname: makeHandle(),
       rating: 430,
       vouches: opts.verified ? 3 : 0,
     })

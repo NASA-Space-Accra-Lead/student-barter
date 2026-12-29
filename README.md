@@ -118,6 +118,34 @@ an "Access denied" panel at `/admin`; the Admin nav link (05) only appears
 for allowlisted accounts. In local demo mode the seeded account
 `ama.serwaa@st.knust.edu.gh` is the administrator.
 
+## Privacy: partial anonymity & coarse location
+
+Two opt-in features (Profile → **Privacy & location**), designed following the
+feature advice: anonymity is partial, location is broad-banded, and the app is
+fully usable with both switched off.
+
+**Partial anonymity.** A student can post under a nickname (auto-generated at
+sign-up, editable any time). Other students then see the nickname, campus,
+verified badge, rating and settled-swap count — but not the real name. The
+masking happens **on the server** in the `PublicUser` projection
+(`src/lib/store.ts`), so the real name never reaches the client in masked
+contexts. It is revealed to the other side of a swap only once that swap is
+**agreed** (offers and message threads), or after a swap is **settled**
+(profile “Vouched by” list) — merely *sending* a proposal never unmasks
+anyone. Barter Hall admins still see real identities in `/admin` (flagged
+with an “Anon” badge in the People table); the profile copy says so.
+
+**Coarse location.** Distance is shown only as a band relative to the viewer:
+`Same hall` → `Within 2 km` → `Same campus` → `Within 5 km` → `Further away`.
+Stage one needs no GPS at all: an optional free-text hall plus the campus both
+students already have. Stage two is opt-in browser geolocation — coordinates
+are **rounded to a ~1 km grid before storage** (`lat`/`lng` columns), the
+server returns only the band, and location can be deleted in one click.
+Exact distances and raw coordinates are never exposed to other students.
+Location handling follows Ghana's Data Protection Act, 2012 (Act 843)
+consent expectations; before launch, add the privacy notice for this feature
+and check any Data Protection Commission registration obligations.
+
 ## Match score
 
 `src/lib/match.ts` ranks a swap 12–99 deterministically: reciprocity (they want what I

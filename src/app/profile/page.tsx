@@ -7,6 +7,7 @@ import { Glyph, Tick } from "@/components/marks";
 import { Shell } from "@/components/shell";
 import { useSession, type SessionUser } from "@/components/session";
 import { CAMPUSES } from "@/lib/match";
+import { makeHandle, roundCoord } from "@/lib/privacy";
 
 type ProfileItem = {
   id: string;
@@ -46,6 +47,10 @@ function Profile() {
   const [form, setForm] = useState({ name: "", bio: "", university: "", level: "" });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [privacy, setPrivacy] = useState({ anonymous: false, nickname: "", hall: "" });
+  const [privSaved, setPrivSaved] = useState(false);
+  const [locBusy, setLocBusy] = useState(false);
+  const [locError, setLocError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     fetch("/api/profile", { cache: "no-store" })
@@ -62,6 +67,11 @@ function Profile() {
           bio: p.user?.bio ?? "",
           university: p.user?.university ?? "",
           level: p.user?.level ?? "",
+        });
+        setPrivacy({
+          anonymous: p.user?.anonymous ?? false,
+          nickname: p.user?.nickname ?? "",
+          hall: p.user?.hall ?? "",
         });
       })
       .catch(() => setError("Could not load your profile."));
@@ -91,6 +101,83 @@ function Profile() {
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save");
+    }
+  }
+
+  async function patchProfile(body: Record<string, unknown>) {
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error(j.error ?? "Could not save");
+    }
+    await refresh();
+    load();
+  }
+
+  async function savePrivacy(e: React.FormEvent) {
+    e.preventDefault();
+    setLocError(null);
+    setPrivSaved(false);
+    try {
+      await patchProfile({
+        anonymous: privacy.anonymous,
+        nickname: privacy.nickname,
+        hall: privacy.hall,
+      });
+      setPrivSaved(true);
+      setTimeout(() => setPrivSaved(false), 2500);
+    } catch (err) {
+      setLocError(err instanceof Error ? err.message : "Could not save");
+    }
+  }
+
+  function shareLocation() {
+    setLocError(null);
+    if (!window.isSecureContext || !("geolocation" in navigator)) {
+      setLocError(
+        "This browser cannot share location here (it needs a secure HTTPS page). The Same hall / Same campus bands still work without it.",
+      );
+      return;
+    }
+    setLocBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        void (async () => {
+          try {
+            await patchProfile({
+              lat: roundCoord(pos.coords.latitude),
+              lng: roundCoord(pos.coords.longitude),
+            });
+          } catch (err) {
+            setLocError(err instanceof Error ? err.message : "Could not save your location.");
+          } finally {
+            setLocBusy(false);
+          }
+        })();
+      },
+      () => {
+        setLocBusy(false);
+        setLocError(
+          "Location permission was denied. That is fine — Barter Hall works fully without it.",
+        );
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
+    );
+  }
+
+  async function clearLocation() {
+    setLocError(null);
+    setLocBusy(true);
+    try {
+      await patchProfile({ lat: null, lng: null });
+    } catch (err) {
+      setLocError(err instanceof Error ? err.message : "Could not delete your location.");
+    } finally {
+      setLocBusy(false);
     }
   }
 
@@ -132,6 +219,11 @@ function Profile() {
               {user.verified && (
                 <span className="num flex items-center gap-1.5 border-2 border-green bg-green px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-paper">
                   <Tick className="h-3 w-3" /> ID verified
+                </span>
+              )}
+              {user.anonymous && (
+                <span className="num border-2 border-ink bg-gold px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink">
+                  Posting as {user.nickname || "Anonymous trader"}
                 </span>
               )}
             </div>
@@ -315,6 +407,136 @@ function Profile() {
               {saved ? "Saved ✓" : "Save changes"}
             </button>
           </form>
+
+          {/* ---------------------------------------------- privacy + location */}
+          <form onSubmit={savePrivacy} className="border-2 border-ink bg-receipt p-5">
+            <h2 className="display border-b border-ink/30 pb-2 text-[1.15rem] uppercase">
+              Privacy &amp; location
+            </h2>
+
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5">
+              <input
+                type="checkbox"
+                checked={privacy.anonymous}
+                onChange={(e) =>
+                  setPrivacy((p) => ({ ...p, anonymous: e.target.checked }))
+                }
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#0B6E4F]"
+              />
+              <span>
+                <span className="block text-[0.92rem] font-semibold">
+                  Post under a nickname
+                </span>
+                <span className="mt-0.5 block text-[0.8rem] leading-snug text-ink/70">
+                  Other students see your nickname, campus and verified badge —
+                  not your real name. Your real name is revealed to the other
+                  side only once a swap is <b>agreed</b>, never just for sending
+                  a request. (Barter Hall admins can still see your identity.)
+                </span>
+              </span>
+            </label>
+
+            <label className="mt-4 block">
+              <span className="num mb-1.5 block text-[0.62rem] uppercase tracking-[0.14em] text-warm">
+                Nickname
+              </span>
+              <span className="flex gap-2">
+                <input
+                  value={privacy.nickname}
+                  onChange={(e) =>
+                    setPrivacy((p) => ({ ...p, nickname: e.target.value }))
+                  }
+                  disabled={!privacy.anonymous}
+                  placeholder={user.nickname ?? "e.g. Cocoa Owl 23"}
+                  maxLength={40}
+                  className="keyline min-w-0 flex-1 bg-paper px-3 py-2.5 text-[0.92rem] outline-none focus:border-green disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  disabled={!privacy.anonymous}
+                  onClick={() =>
+                    setPrivacy((p) => ({ ...p, nickname: makeHandle() }))
+                  }
+                  className="keyline-thin shrink-0 px-3 text-[0.72rem] font-bold uppercase tracking-[0.12em] transition-colors hover:bg-panel-deep disabled:opacity-50"
+                >
+                  Suggest
+                </button>
+              </span>
+            </label>
+
+            <label className="mt-4 block">
+              <span className="num mb-1.5 block text-[0.62rem] uppercase tracking-[0.14em] text-warm">
+                Hall / hostel (optional)
+              </span>
+              <input
+                value={privacy.hall}
+                onChange={(e) =>
+                  setPrivacy((p) => ({ ...p, hall: e.target.value }))
+                }
+                placeholder="e.g. Unity Hall"
+                maxLength={60}
+                className="keyline w-full bg-paper px-3 py-2.5 text-[0.92rem] outline-none focus:border-green"
+              />
+              <span className="mt-1 block text-[0.74rem] leading-snug text-warm">
+                Students at your campus only ever see the broad band “Same
+                hall” — never your exact address.
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              className="keyline stamp-shadow mt-5 w-full bg-green px-5 py-3 text-[0.76rem] font-bold uppercase tracking-[0.14em] text-paper transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none hover:bg-green-light"
+            >
+              {privSaved ? "Saved ✓" : "Save privacy settings"}
+            </button>
+          </form>
+
+          <div className="border-2 border-ink bg-panel p-5">
+            <h2 className="display border-b border-ink/30 pb-2 text-[1.15rem] uppercase">
+              Approximate location
+            </h2>
+            <p className="mt-3 text-[0.84rem] leading-snug text-ink/75">
+              {user.lat != null && user.lng != null
+                ? "Shared. Your coordinates are rounded to about 1 km before saving, and other students only ever see a broad band such as “Within 2 km” — never your exact position."
+                : "Not shared. If you turn this on, other students see only a broad distance band (“Same campus”, “Within 5 km”…) relative to them. The app works fully without it."}
+            </p>
+            <p className="num mt-2 text-[0.68rem] leading-relaxed text-warm">
+              Consent: sharing is optional, coordinates are stored rounded,
+              and you can delete them below at any time — in line with
+              Ghana’s Data Protection Act, 2012 (Act 843).
+            </p>
+
+            {locError && (
+              <p className="num mt-4 border-l-4 border-sienna bg-sienna/10 px-3 py-2 text-[0.75rem] text-sienna">
+                {locError}
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={shareLocation}
+                disabled={locBusy}
+                className="keyline stamp-shadow-sm bg-green px-4 py-2.5 text-[0.74rem] font-bold uppercase tracking-[0.14em] text-paper transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none hover:bg-green-dark disabled:opacity-60"
+              >
+                {locBusy
+                  ? "Locating…"
+                  : user.lat != null
+                    ? "Update location"
+                    : "Share approximate location"}
+              </button>
+              {user.lat != null && (
+                <button
+                  type="button"
+                  onClick={() => void clearLocation()}
+                  disabled={locBusy}
+                  className="keyline-thin px-4 py-2.5 text-[0.74rem] font-bold uppercase tracking-[0.14em] text-sienna transition-colors hover:bg-sienna hover:text-paper disabled:opacity-60"
+                >
+                  Delete location
+                </button>
+              )}
+            </div>
+          </div>
 
           <div className="border-2 border-ink bg-panel p-5">
             <h2 className="display border-b border-ink/30 pb-2 text-[1.15rem] uppercase">
