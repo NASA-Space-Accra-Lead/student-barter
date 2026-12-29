@@ -383,6 +383,8 @@ export type OfferRow = {
   mine: BoardItem;
   theirs: BoardItem;
   partner: PublicUser;
+  /** The other side is composing a message in this thread right now. */
+  typing: boolean;
 };
 
 async function hydrate(row: typeof offers.$inferSelect, me: string): Promise<OfferRow | null> {
@@ -407,6 +409,7 @@ async function hydrate(row: typeof offers.$inferSelect, me: string): Promise<Off
     mine: row.proposerId === me ? mine : theirs,
     theirs: row.proposerId === me ? theirs : mine,
     partner,
+    typing: typingUserIds(row.id, me).length > 0,
   };
 }
 
@@ -507,7 +510,72 @@ export async function sendMessage(offerId: string, me: string, body: string) {
     .insert(messages)
     .values({ offerId, senderId: me, body: body.slice(0, 600) })
     .returning();
+  // Sending the message ends the typing state for this thread.
+  typingUntil.delete(`${offerId}:${me}`);
   return created!;
+}
+
+/* ------------------------------------------------------- typing presence */
+
+/**
+ * Ephemeral "typing…" presence, held in memory only — never written to
+ * the database. Keyed `${offerId}:${userId}` → expiry timestamp; stale
+ * entries are pruned lazily on read, so closing a tab also clears the
+ * indicator. Because it is per-process memory, on multi-instance
+ * serverless hosting the indicator can miss updates when the two
+ * students land on different instances; it degrades gracefully (no
+ * indicator) rather than failing. Move this registry to the database
+ * or a pub/sub store if cross-instance reliability is ever required.
+ */
+const TYPING_TTL_MS = 6_000;
+const typingUntil = new Map<string, number>();
+
+/** Record (or clear) that `me` is typing in this thread. Participants only. */
+export async function setTyping(offerId: string, me: string, on: boolean) {
+  const key = `${offerId}:${me}`;
+  if (!on) {
+    typingUntil.delete(key);
+    return true;
+  }
+  const [row] = await db
+    .select({ proposerId: offers.proposerId, responderId: offers.responderId })
+    .from(offers)
+    .where(eq(offers.id, offerId))
+    .limit(1);
+  if (!row || (row.proposerId !== me && row.responderId !== me)) return false;
+  typingUntil.set(key, Date.now() + TYPING_TTL_MS);
+  return true;
+}
+
+/** User ids currently typing in a thread, excluding `me`. */
+export function typingUserIds(offerId: string, me: string): string[] {
+  const now = Date.now();
+  const out: string[] = [];
+  for (const [key, exp] of typingUntil) {
+    if (exp <= now) {
+      typingUntil.delete(key);
+      continue;
+    }
+    const sep = key.lastIndexOf(":");
+    if (key.slice(0, sep) === offerId && key.slice(sep + 1) !== me) {
+      out.push(key.slice(sep + 1));
+    }
+  }
+  return out;
+}
+
+/**
+ * Display names of the other side while they type, under the same
+ * anonymity rule as listMessages (real name only once agreed).
+ */
+export async function typingNames(offerId: string, me: string): Promise<string[]> {
+  const ids = typingUserIds(offerId, me);
+  if (ids.length === 0) return [];
+  const [offer] = await db.select().from(offers).where(eq(offers.id, offerId)).limit(1);
+  if (!offer || (offer.proposerId !== me && offer.responderId !== me)) return [];
+  const reveal = offer.status === "agreed" || offer.status === "completed";
+  const rows = await db.select().from(users).where(inArray(users.id, ids));
+  return rows.map((u) => displayName(u, reveal));
 }
 
 /* ------------------------------------------------------------- match engine */
