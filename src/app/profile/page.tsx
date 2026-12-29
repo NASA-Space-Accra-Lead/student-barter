@@ -503,7 +503,7 @@ function Profile() {
             <p className="num mt-2 text-[0.68rem] leading-relaxed text-warm">
               Consent: sharing is optional, coordinates are stored rounded,
               and you can delete them below at any time — in line with
-              Ghana’s Data Protection Act, 2012 (Act 843). Read our{" "}<Link href="/privacy" className="font-semibold text-green underline underline-offset-4">Privacy Policy</Link>.
+              Ghana’s Data Protection Act, 2012 (Act 843). Read our{" "}<Link href="/privacy" className="font-semibold text-green underline underline-offset-4">Privacy Policy</Link>{" "}and{" "}<Link href="/terms" className="font-semibold text-green underline underline-offset-4">Terms of Service</Link>.
             </p>
 
             {locError && (
