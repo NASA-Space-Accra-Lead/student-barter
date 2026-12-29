@@ -22,6 +22,11 @@ export type SessionUser = {
   swapsCompleted: number;
   rating: number;
   isAdmin?: boolean;
+  nickname?: string | null;
+  anonymous?: boolean;
+  hall?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 type Ctx = {

@@ -211,6 +211,7 @@ export type AdminOverview = {
     university: string;
     level: string | null;
     verified: boolean;
+    anonymous: boolean;
     joined: string;
     items: number;
     swaps: number;
@@ -568,6 +569,7 @@ export async function getAdminOverview(range?: string | null): Promise<AdminOver
     university: u.university,
     level: u.level,
     verified: u.verified,
+    anonymous: u.anonymous,
     joined: iso(u.createdAt),
     items: itemCountMap.get(u.id) ?? 0,
     swaps: u.swapsCompleted,

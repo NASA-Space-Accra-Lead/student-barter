@@ -20,7 +20,14 @@ type Item = {
   want: string;
   wantCategory: string;
   status: string;
-  owner: { id: string; name: string; university: string; verified: boolean; swapsCompleted: number };
+  owner: {
+    id: string;
+    name: string;
+    university: string;
+    verified: boolean;
+    swapsCompleted: number;
+    isAnonymous?: boolean;
+  };
 };
 
 type OfferRow = {
@@ -248,6 +255,11 @@ function Offers() {
                       · {r.partner.swapsCompleted} settled
                     </span>
                   </p>
+                  {r.partner.isAnonymous && r.status !== "agreed" && r.status !== "completed" && (
+                    <p className="num mt-1 text-[0.68rem] uppercase tracking-[0.12em] text-warm">
+                      Posting under a nickname — real name revealed once a swap is agreed
+                    </p>
+                  )}
                   {r.note && (
                     <p className="mt-2 border-l-2 border-green pl-3 text-[0.86rem] italic text-ink/80">
                       “{r.note}”

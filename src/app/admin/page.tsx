@@ -863,6 +863,14 @@ function AdminDashboard() {
                                   <Tick />
                                 </span>
                               )}
+                              {p.anonymous && (
+                                <span
+                                  className="num bg-gold px-1.5 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-ink"
+                                  title="This student posts under a nickname to other students"
+                                >
+                                  Anon
+                                </span>
+                              )}
                             </span>
                             <span className="num block text-[0.7rem] text-warm">{p.email}</span>
                           </td>

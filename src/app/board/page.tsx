@@ -8,6 +8,7 @@ import { Glyph, Tick } from "@/components/marks";
 import { Shell } from "@/components/shell";
 import { useSession } from "@/components/session";
 import { CAMPUSES, CATEGORIES, matchScore } from "@/lib/match";
+import { bandLabel, type DistanceBand } from "@/lib/privacy";
 
 type Owner = {
   id: string;
@@ -16,6 +17,7 @@ type Owner = {
   level: string | null;
   verified: boolean;
   swapsCompleted: number;
+  isAnonymous?: boolean;
 };
 type Item = {
   id: string;
@@ -31,6 +33,7 @@ type Item = {
   wantCategory: string;
   status: string;
   owner: Owner;
+  distanceBand?: DistanceBand | null;
 };
 
 export default function BoardPage() {
@@ -393,6 +396,22 @@ function Board() {
                               {it.owner.name}
                             </span>
                             <span>{it.campus}</span>
+                            {it.distanceBand && (
+                              <span
+                                className="border border-green px-1.5 py-0.5 font-bold text-green"
+                                title="Broad distance band — never an exact location"
+                              >
+                                {bandLabel(it.distanceBand)}
+                              </span>
+                            )}
+                            {it.owner.isAnonymous && (
+                              <span
+                                className="border border-ink/40 px-1.5 py-0.5 text-ink/60"
+                                title="Posting under a nickname — their real name is revealed once a swap is agreed"
+                              >
+                                Nickname
+                              </span>
+                            )}
                             <span>{it.owner.swapsCompleted} settled</span>
                             <span className="text-ink/50">{it.condition}</span>
                           </p>

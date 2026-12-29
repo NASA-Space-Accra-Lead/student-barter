@@ -5,6 +5,7 @@ import {
   timestamp,
   integer,
   boolean,
+  doublePrecision,
   index,
 } from "drizzle-orm/pg-core";
 
@@ -29,6 +30,20 @@ export const users = pgTable(
     swapsCompleted: integer("swaps_completed").notNull().default(0),
     /** Rating out of 500, e.g. 470 === 4.7 */
     rating: integer("rating").notNull().default(0),
+    /** Public pseudonym used while `anonymous` is on. Generated at sign-up. */
+    nickname: text("nickname"),
+    /** Partial anonymity: show `nickname` (plus campus/verified/rating) until a swap is agreed. */
+    anonymous: boolean("anonymous").notNull().default(false),
+    /** Hall/hostel area, free text — enables the "Same hall" distance band. */
+    hall: text("hall"),
+    /**
+     * Opt-in approximate location, rounded to a ~1 km grid (2dp) before
+     * storage. Other students only ever see a broad band derived from it.
+     * Null means the student has not shared a location.
+     */
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    locationUpdatedAt: timestamp("location_updated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

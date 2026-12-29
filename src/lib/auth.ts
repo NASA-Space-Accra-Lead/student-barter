@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { users, type User } from "@/db/schema";
 import { supabaseUserFromToken } from "@/lib/supabase";
 import { isAdminUser } from "@/lib/admin-access";
+import { makeHandle } from "@/lib/privacy";
 
 export { hashPassword, verifyPassword } from "@/lib/password";
 
@@ -81,6 +82,7 @@ export async function getSession(): Promise<User | null> {
         name: meta.name || sbUser.email.split("@")[0],
         university: meta.university || "UG · Legon",
         level: meta.level || null,
+        nickname: makeHandle(),
         verified: true,
         rating: 450,
         vouches: 3,
