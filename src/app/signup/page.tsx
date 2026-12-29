@@ -203,6 +203,14 @@ export default function SignUpPage() {
             {busy ? "Opening…" : "Open my ledger"}
           </button>
 
+          <p className="num mt-4 text-[0.7rem] leading-relaxed text-warm">
+            By opening a ledger you agree to our{" "}
+            <Link href="/privacy" className="font-semibold text-green underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+
           <p className="mt-6 text-[0.86rem] text-ink/75">
             Already trading?{" "}
             <Link href="/signin" className="font-semibold text-green underline underline-offset-4">
