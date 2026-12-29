@@ -9,6 +9,7 @@ import {
   roundCoord,
   type DistanceBand,
 } from "@/lib/privacy";
+import { assertNoContactSharing } from "@/lib/contact-guard";
 import { hashPassword } from "@/lib/password";
 
 /** Password shared by every seeded demo account. */
@@ -433,6 +434,7 @@ export async function createOffer(
   const [mine] = await db.select().from(items).where(eq(items.id, offerItemId)).limit(1);
   const [theirs] = await db.select().from(items).where(eq(items.id, wantItemId)).limit(1);
   if (!mine || !theirs || mine.ownerId !== proposerId) throw new Error("Invalid items");
+  if (note) assertNoContactSharing(note);
   const [row] = await db
     .insert(offers)
     .values({
@@ -499,6 +501,8 @@ export async function listMessages(offerId: string, me: string) {
 export async function sendMessage(offerId: string, me: string, body: string) {
   const [row] = await db.select().from(offers).where(eq(offers.id, offerId)).limit(1);
   if (!row || (row.proposerId !== me && row.responderId !== me)) return null;
+  // Keep the conversation on Barter Hall: no phone numbers or external links.
+  assertNoContactSharing(body);
   const [created] = await db
     .insert(messages)
     .values({ offerId, senderId: me, body: body.slice(0, 600) })

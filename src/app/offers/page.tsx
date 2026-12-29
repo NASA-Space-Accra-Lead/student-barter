@@ -8,6 +8,7 @@ import { Glyph, Tick } from "@/components/marks";
 import { Shell } from "@/components/shell";
 import { useSession } from "@/components/session";
 import { matchScore } from "@/lib/match";
+import { CONTACT_BLOCK_MESSAGE, findContactSharing } from "@/lib/contact-guard";
 
 type Item = {
   id: string;
@@ -358,6 +359,7 @@ function Side({ item, label, accent }: { item: Item; label: string; accent: "gre
 function Thread({ offerId }: { offerId: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
@@ -372,19 +374,37 @@ function Thread({ offerId }: { offerId: string }) {
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!text.trim()) return;
     const body = text.trim();
+    if (!body) return;
+    if (findContactSharing(body)) {
+      setSendError(CONTACT_BLOCK_MESSAGE);
+      return;
+    }
+    setSendError(null);
     setText("");
+    const optimisticId = crypto.randomUUID();
     setMsgs((m) => [
       ...m,
-      { id: crypto.randomUUID(), body, createdAt: new Date().toISOString(), mine: true, sender: "You" },
+      { id: optimisticId, body, createdAt: new Date().toISOString(), mine: true, sender: "You" },
     ]);
-    await fetch("/api/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ offerId, body }),
-    }).then((r) => (r.ok ? r.json() : null));
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ offerId, body }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error ?? CONTACT_BLOCK_MESSAGE);
+    } catch (err) {
+      // Server refused it (or the network failed): unshow the optimistic
+      // bubble, restore the draft and tell the sender why.
+      setMsgs((m) => m.filter((x) => x.id !== optimisticId));
+      setText(body);
+      setSendError(err instanceof Error ? err.message : CONTACT_BLOCK_MESSAGE);
+    }
   }
+
+  const blocked = findContactSharing(text) !== null;
 
   return (
     <motion.div
@@ -429,17 +449,31 @@ function Thread({ offerId }: { offerId: string }) {
         <form onSubmit={send} className="mt-4 flex gap-2">
           <input
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              setSendError(null);
+            }}
             placeholder="Suggest a meeting point…"
             className="keyline-thin min-w-0 flex-1 bg-receipt px-3 py-2.5 text-[0.9rem] outline-none focus:border-green"
           />
           <button
             type="submit"
-            className="keyline-thin bg-ink px-5 py-2.5 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-paper transition-colors hover:bg-green"
+            disabled={blocked}
+            className="keyline-thin bg-ink px-5 py-2.5 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-paper transition-colors hover:bg-green disabled:cursor-not-allowed disabled:opacity-40"
           >
             Send
           </button>
         </form>
+        {blocked && (
+          <p className="num mt-2 border-l-4 border-sienna bg-sienna/10 px-3 py-2 text-[0.75rem] text-sienna">
+            {CONTACT_BLOCK_MESSAGE}
+          </p>
+        )}
+        {sendError && !blocked && (
+          <p className="num mt-2 border-l-4 border-sienna bg-sienna/10 px-3 py-2 text-[0.75rem] text-sienna">
+            {sendError}
+          </p>
+        )}
       </div>
     </motion.div>
   );
