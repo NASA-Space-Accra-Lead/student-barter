@@ -97,6 +97,30 @@ export default async function LandingPage() {
               )}
             </div>
 
+            {!session && (
+              <p
+                className="num mt-4 text-[0.7rem] leading-relaxed text-warm rule-in"
+                style={{ animationDelay: "320ms" }}
+              >
+                New to the ledger? Opening an account means you agree to
+                our{" "}
+                <Link
+                  href="/terms"
+                  className="font-semibold text-green underline underline-offset-4"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-green underline underline-offset-4"
+                >
+                  Privacy Policy
+                </Link>{" "}
+                — read them first.
+              </p>
+            )}
+
             <ul
               className="mt-9 flex flex-wrap gap-x-7 gap-y-2 rule-in"
               style={{ animationDelay: "360ms" }}
@@ -317,6 +341,23 @@ export default async function LandingPage() {
                 I have one
               </Link>
             </div>
+            <p className="num mt-5 text-[0.7rem] text-warm">
+              You can read the{" "}
+              <Link
+                href="/terms"
+                className="font-semibold text-green underline underline-offset-4"
+              >
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/privacy"
+                className="font-semibold text-green underline underline-offset-4"
+              >
+                Privacy Policy
+              </Link>{" "}
+              before you create an account.
+            </p>
             <p className="num mt-7 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[0.66rem] text-warm">
               <span className="flex items-center gap-1.5">
                 <Tick className="h-3 w-3 text-green" /> TRUSTED LEDGER
