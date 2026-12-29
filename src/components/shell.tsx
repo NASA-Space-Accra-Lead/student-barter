@@ -151,7 +151,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="num hidden sm:inline">
             AUTH <b className="text-ink">{supabase ? "SUPABASE" : "LOCAL"}</b>
           </span>
-          <span className="num ml-auto">EST. ACCRA · GH</span>
+          <Link href="/privacy" className="num ml-auto underline underline-offset-4 transition-colors hover:text-green">PRIVACY POLICY</Link><span className="num ml-2">EST. ACCRA · GH</span>
         </div>
       </footer>
     </div>
