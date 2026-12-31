@@ -101,7 +101,7 @@ export default function SignInPage() {
                 SIGN UP
               </Link>
             </p>
-            <GuestButton />
+           
           </div>
 
         
