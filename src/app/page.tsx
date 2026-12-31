@@ -144,7 +144,7 @@ export default async function LandingPage() {
             <div className="relative h-[260px] sm:h-[340px] lg:h-full lg:min-h-[440px]">
               <img
                 src="images/barter-flatlay.png"
-                alt="A student in a yellow sweater smiling while holding a laptop"
+                alt="A student in a green sweater smiling while holding a laptop"
                 className="h-full w-full object-contain"
               />
               <p className="num absolute bottom-3 right-4 text-[0.66rem] uppercase tracking-[0.16em] text-warm">
