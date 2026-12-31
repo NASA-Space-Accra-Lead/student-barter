@@ -106,10 +106,7 @@ export default function SignInPage() {
             <GuestButton />
           </div>
 
-          <p className="num mt-8 border-t border-ink/25 pt-4 text-[0.64rem] uppercase tracking-[0.14em] text-warm">
-            Identity Provider: {supabase ? "Supabase Auth" : "Local credentials"} ·
-            Demo Account ama.serwaa@st.knust.edu.gh / gari2026
-          </p>
+        
         </form>
       </section>
 
