@@ -33,7 +33,7 @@ export default async function LandingPage() {
   return (
     <div>
       {/* ============================================================ HERO */}
-      <section className="relative border-b-2 border-ink">
+      <section className="relative">
         <div
           className="absolute inset-0 opacity-[0.55]"
           style={{
