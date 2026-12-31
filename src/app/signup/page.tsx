@@ -216,7 +216,7 @@ export default function SignUpPage() {
           </p>
 
           <p className="mt-6 text-[0.86rem] text-ink/75">
-            Already trading?{" "}
+            Already Trading?{" "}
             <Link href="/signin" className="font-semibold text-green underline underline-offset-4">
               SIGN IN
             </Link>
