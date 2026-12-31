@@ -50,6 +50,8 @@ export default async function LandingPage() {
 
         
 
+        <div className="relative mx-auto grid max-w-[1500px] grid-cols-1 gap-8 px-4 pt-10 pb-0 sm:px-6 lg:grid-cols-12 lg:pt-16">
+          <div className="lg:col-span-7 lg:pb-24">
             <h1
               className="display mt-5 text-[clamp(2.7rem,8.5vw,6.4rem)] uppercase rule-in"
               style={{ animationDelay: "110ms" }}
