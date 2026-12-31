@@ -250,18 +250,6 @@ export default async function LandingPage() {
             <p className="num text-[0.7rem] tracking-[0.16em] text-gold">
               AMA SERWAA · KNUST · UNITY HALL · 9 SWAPS SETTLED
             </p>
-            <div className="flex flex-wrap gap-6 border-t border-paper/30 pt-6">
-              {[
-                { k: "0 cedis", v: "changes hands" },
-                { k: "On campus", v: "where you meet" },
-                { k: "Both vouch", v: "after settling" },
-              ].map((x) => (
-                <div key={x.k}>
-                  <p className="num text-[1.05rem] font-bold text-gold">{x.k}</p>
-                  <p className="text-[0.8rem] text-paper/75">{x.v}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
