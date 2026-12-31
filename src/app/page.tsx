@@ -48,11 +48,7 @@ export default async function LandingPage() {
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto grid max-w-[1500px] grid-cols-1 gap-8 px-4 pt-10 pb-0 sm:px-6 lg:grid-cols-12 lg:pt-16">
-          <div className="lg:col-span-7 lg:pb-24">
-            <p className="caps rule-in num text-[0.68rem] text-green" style={{ animationDelay: "40ms" }}>
-              Campus exchange ledger · Ghana
-            </p>
+        
 
             <h1
               className="display mt-5 text-[clamp(2.7rem,8.5vw,6.4rem)] uppercase rule-in"
@@ -147,22 +143,10 @@ export default async function LandingPage() {
                 alt="A student in a green sweater smiling while holding a laptop"
                 className="h-full w-full object-contain"
               />
-              <p className="num absolute bottom-3 right-4 text-[0.66rem] uppercase tracking-[0.16em] text-warm">
-                Plate I — a student, ready to trade
-              </p>
+             
             </div>
 
-            {/* overlapping rate card */}
-            <div className="absolute -bottom-6 -left-4 hidden w-[210px] rotate-[-1.6deg] border-2 border-ink bg-gold p-4 stamp-shadow lg:block">
-              <p className="caps num text-[0.6rem] text-ink/70">Settled this week</p>
-              <p className="num mt-1 text-[2.6rem] leading-none font-bold">
-                {String(stats.completed + stats.proposed).padStart(2, "0")}
-              </p>
-              <div className="mt-3 h-px bg-ink/40" />
-              <p className="mt-2 text-[0.72rem] leading-snug">
-                Every swap is logged, both sides vouch, nobody pays a cedi.
-              </p>
-            </div>
+          
           </div>
         </div>
       </section>
@@ -171,9 +155,9 @@ export default async function LandingPage() {
       <section className="mx-auto max-w-[1500px] px-4 pt-16 sm:px-6">
         <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
           <h2 className="display text-[clamp(1.6rem,3.6vw,2.6rem)] uppercase">
-            Ruling the line
+            house rules
           </h2>
-          <span className="num text-[0.68rem] text-warm">SECTIONS 01 — 03</span>
+          
         </div>
 
         <ol>
