@@ -143,7 +143,7 @@ export default async function LandingPage() {
           <div className="relative lg:col-span-5">
             <div className="relative h-[260px] overflow-hidden border-2 border-ink sm:h-[340px] lg:h-full lg:min-h-[440px]">
               <img
-                src="images/barter-flatlay.jpg"
+                src="images/barter-flatlay.png"
                 alt="A student in a yellow sweater smiling while holding a laptop"
                 className="h-full w-full object-cover"
                 style={{ objectPosition: "50% 15%" }}
