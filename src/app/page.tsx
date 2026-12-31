@@ -70,7 +70,7 @@ export default async function LandingPage() {
               style={{ animationDelay: "200ms" }}
             >
               Students at KNUST, Legon and Cape Coast already swap things between
-              themselves — in the hall, after lectures, at the gate. Barter Hall puts
+              themselves(in the hall, after lectures, at the gate). Barter Hall puts
               that trade on a ruled ledger so both sides can see the deal before they
               meet.
             </p>
@@ -291,7 +291,7 @@ export default async function LandingPage() {
             "KNUST · Kumasi",
             "UG · Legon",
             "UCC · Cape Coast",
-            "UPSC · Tamale",
+            "UPSA · Accra",
             "Ashesi · Berekuso",
             "GIMPA · Accra",
             "UEW · Winneba",
@@ -332,7 +332,7 @@ export default async function LandingPage() {
                 href="/signup"
                 className="keyline stamp-shadow bg-green px-7 py-3.5 text-[0.8rem] font-bold uppercase tracking-[0.16em] text-paper transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none hover:bg-green-light"
               >
-                Create account
+                Create Account
               </Link>
               <Link
                 href="/signin"
