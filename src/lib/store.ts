@@ -72,9 +72,9 @@ const SEED_USERS: SeedUser[] = [
     lng: -0.18,
   },
   {
-    email: "fatima.alhassan@sts.upsc.edu.gh",
+    email: "fatima.alhassan@sts.upsa.edu.gh",
     name: "Fatima Alhassan",
-    university: "UPSC · Tamale",
+    university: "UPSA · Accra",
     level: "Level 100 · Nursing",
     bio: "New here. Mostly after toiletries and data.",
     verified: true,
@@ -155,8 +155,8 @@ const SEED_ITEMS: SeedItem[] = [
   { owner: 0, title: "Gari — 1 cup measure", detail: "Fresh from Ejisu, plastic cup included.", quantity: "1 cup", category: "Foodstuff", condition: "New", campus: "KNUST · Kumasi", glyph: "food", want: "Soap or toilet roll", wantCategory: "Toiletries" },
   { owner: 1, title: "Milo sachet, pack of 6", detail: "Bought a carton, cannot finish it.", quantity: "6 sachets", category: "Foodstuff", condition: "New", campus: "UG · Legon", glyph: "mug", want: "Data bundle, anything above 2GB", wantCategory: "Airtime & Data" },
   { owner: 1, title: "Calculus lecture notes, typed", detail: "MAT 161, complete with worked examples.", quantity: "1 bundle", category: "Books & Notes", condition: "Gently used", campus: "UG · Legon", glyph: "book", want: "Exercise books or a calculator", wantCategory: "Stationery" },
-  { owner: 2, title: "Type-C phone charger", detail: "Works fine, cable has a small bend.", quantity: "1", category: "Electronics", condition: "Gently used", campus: "UPSC · Tamale", glyph: "bolt", want: "Toilet roll or body cream", wantCategory: "Toiletries" },
-  { owner: 2, title: "Toilet roll pack of 4", detail: "Sealed, extra from the Tamale market.", quantity: "4 rolls", category: "Toiletries", condition: "New", campus: "UPSC · Tamale", glyph: "drop", want: "Gari, milo or noodles", wantCategory: "Foodstuff" },
+  { owner: 2, title: "Type-C phone charger", detail: "Works fine, cable has a small bend.", quantity: "1", category: "Electronics", condition: "Gently used", campus: "UPSA · Accra", glyph: "bolt", want: "Toilet roll or body cream", wantCategory: "Toiletries" },
+  { owner: 2, title: "Toilet roll pack of 4", detail: "Sealed, extra from the Accra market.", quantity: "4 rolls", category: "Toiletries", condition: "New", campus: "UPSA · Accra", glyph: "drop", want: "Gari, milo or noodles", wantCategory: "Foodstuff" },
   { owner: 3, title: "Scientific calculator FX-991", detail: "Allowed for finals. Case included.", quantity: "1", category: "Stationery", condition: "Like new", campus: "UCC · Cape Coast", glyph: "pen", want: "Power bank or charger", wantCategory: "Electronics" },
   { owner: 3, title: "Rain boots, size 42", detail: "Field work boots, barely worn.", quantity: "1 pair", category: "Clothing", condition: "Like new", campus: "UCC · Cape Coast", glyph: "shirt", want: "Pillow or bucket", wantCategory: "Household" },
   { owner: 4, title: "Shito jar, 300g", detail: "Home-made, pepper is serious.", quantity: "1 jar", category: "Foodstuff", condition: "New", campus: "Ashesi · Berekuso", glyph: "food", want: "Bar soap or shower gel", wantCategory: "Toiletries" },
@@ -166,7 +166,7 @@ const SEED_ITEMS: SeedItem[] = [
   { owner: 3, title: "Padlock with two keys", detail: "Brass, 40mm. For the hostel locker.", quantity: "1", category: "Household", condition: "Like new", campus: "UCC · Cape Coast", glyph: "key", want: "Data bundle", wantCategory: "Airtime & Data" },
   { owner: 1, title: "Kente-print wrap cloth", detail: "Bought at Bonwire, never worn.", quantity: "1", category: "Clothing", condition: "New", campus: "UG · Legon", glyph: "shirt", want: "Cooking oil or gari", wantCategory: "Foodstuff" },
   { owner: 0, title: "Bucket, 20 litre", detail: "Green bucket, no cracks.", quantity: "1", category: "Household", condition: "Gently used", campus: "KNUST · Kumasi", glyph: "box", want: "Milo or milk sachets", wantCategory: "Foodstuff" },
-  { owner: 2, title: "Waakye spice pack", detail: "Melon seeds and dawadawa, enough for 4.", quantity: "1 pack", category: "Foodstuff", condition: "New", campus: "UPSC · Tamale", glyph: "food", want: "Pen drive or notebook", wantCategory: "Stationery" },
+  { owner: 2, title: "Waakye spice pack", detail: "Melon seeds and dawadawa, enough for 4.", quantity: "1 pack", category: "Foodstuff", condition: "New", campus: "UPSA · Accra", glyph: "food", want: "Pen drive or notebook", wantCategory: "Stationery" },
 ];
 
 let seeded = false;

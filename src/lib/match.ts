@@ -50,7 +50,7 @@ export const CAMPUSES = [
   "KNUST · Kumasi",
   "UG · Legon",
   "UCC · Cape Coast",
-  "UPSC · Tamale",
+  "UPSA · Accra",
   "Ashesi · Berekuso",
   "GIMPA · Accra",
   "UEW · Winneba",
