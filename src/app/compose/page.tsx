@@ -13,13 +13,13 @@ const MARK_LABELS: Record<string, string> = {
   food: "Food",
   mug: "Drinks",
   bolt: "Electronics",
-  book: "Books and notes",
+  book: "Books and Notes",
   shirt: "Clothing",
-  key: "Keys and locks",
-  signal: "Airtime and data",
+  key: "Keys and Locks",
+  signal: "Airtime and Data",
   pen: "Stationery",
-  box: "Other items",
-  drop: "Liquids and tissue",
+  box: "Other Items",
+  drop: "Liquids and Tissue",
 };
 
 export default function ComposePage() {
@@ -238,7 +238,7 @@ function Compose() {
         {/* ------------------------------------------------ live preview */}
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <p className="num border-b-2 border-ink pb-2 text-[0.64rem] uppercase tracking-[0.16em] text-warm">
-            Preview · as it appears on the board
+            Preview: as it appears on the board
           </p>
 
           <div className="mt-4 border-2 border-ink bg-receipt p-5 stamp-shadow">
@@ -277,7 +277,7 @@ function Compose() {
 
           <div className="mt-6 border-2 border-dashed border-ink/40 p-4">
             <p className="num text-[0.62rem] uppercase tracking-[0.14em] text-warm">
-              House rules
+              House Rules
             </p>
             <ul className="mt-2 space-y-1.5 text-[0.83rem] text-ink/75">
               <li>— Meet in a Public Campus Spot, Daylight Hours.</li>
