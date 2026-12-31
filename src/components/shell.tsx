@@ -17,7 +17,7 @@ const NAV: NavItem[] = [
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { user, loading, signOut, supabase, isAdmin } = useSession();
+  const { user, loading, signOut, isAdmin } = useSession();
   const pathname = usePathname();
   const [pending, setPending] = useState(0);
 
@@ -140,16 +140,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-[0.7rem] text-warm sm:px-6">
           <span className="num uppercase tracking-[0.18em] text-ink">
             Barter Hall · Campus Exchange Ledger
-          </span>
-          <span className="num">
-            OPEN SWAPS <b className="text-ink">{String(pending).padStart(2, "0")}</b>
-          </span>
-          <span className="num">
-            SESSION{" "}
-            <b className="text-green">{user ? "ACTIVE" : loading ? "…" : "GUEST"}</b>
-          </span>
-          <span className="num hidden sm:inline">
-            AUTH <b className="text-ink">{supabase ? "SUPABASE" : "LOCAL"}</b>
           </span>
           <Link href="/terms" className="num underline underline-offset-4 transition-colors hover:text-green">TERMS OF SERVICE</Link><Link href="/privacy" className="num ml-auto underline underline-offset-4 transition-colors hover:text-green">PRIVACY POLICY</Link><span className="num ml-2">EST. ACCRA · GH</span>
         </div>
