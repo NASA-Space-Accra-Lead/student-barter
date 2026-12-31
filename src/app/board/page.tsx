@@ -192,7 +192,7 @@ function Board() {
           onChange={(e) => setCategory(e.target.value)}
           className="keyline-thin bg-receipt px-3 py-2 text-[0.8rem] outline-none focus:border-green"
         >
-          <option value="">All categories</option>
+          <option value="">All Categories</option>
           {CATEGORIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -335,7 +335,7 @@ function Board() {
           </div>
 
           <p className="hidden px-3 pt-5 text-center text-[0.74rem] leading-snug text-warm lg:block">
-            Reciprocity first, then Campus, then Condition. Hover a Row to Score it.
+            Hover a Row to Score It.
           </p>
         </aside>
 
@@ -344,7 +344,7 @@ function Board() {
           <RailHead n="C" title="You get" hint={`${ranked.length} offers ranked`} />
           {!give ? (
             <div className="mt-4 border-2 border-dashed border-ink/40 p-6 text-center text-[0.9rem] text-warm">
-              Pick something on the left first. Every score is measured against it.
+              Pick Something on the Left First. Every Score is Measured Against It.
             </div>
           ) : (
             <ul className="mt-2">
