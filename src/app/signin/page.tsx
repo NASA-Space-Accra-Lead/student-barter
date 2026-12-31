@@ -42,9 +42,7 @@ export default function SignInPage() {
           <p className="num text-[0.66rem] uppercase tracking-[0.18em] text-green">
             Returning Trader
           </p>
-          <h1 className="display mt-2 text-[clamp(2.2rem,6vw,3.4rem)] uppercase">
-            Sign In
-          </h1>
+       
           <p className="mt-3 text-[0.92rem] text-ink/75">
             Your ledger is Exactly where you left it!. Your  Open Swaps, Messages and Vouches are Intact.
           </p>
@@ -124,9 +122,7 @@ export default function SignInPage() {
             <br />
             <span className="text-gold">We Just Revived It Right on Your Campus!.</span>
           </blockquote>
-          <p className="num mt-4 text-[0.66rem] uppercase tracking-[0.16em] text-paper/70">
-            0 Cedis · 0 Listing Fees · 0 Middlemen
-          </p>
+         
         </div>
       </section>
     </div>
