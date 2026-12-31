@@ -502,4 +502,16 @@ function Board() {
   );
 }
 
-
+function RailHead({ n, title, hint }: { n: string; title: string; hint: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2">
+      <h2 className="display flex items-baseline gap-2 text-[1.35rem] uppercase">
+        <span className="num text-[0.66rem] text-green">{n}</span>
+        {title}
+      </h2>
+      <span className="num text-right text-[0.62rem] uppercase tracking-[0.12em] text-warm">
+        {hint}
+      </span>
+    </div>
+  );
+}
