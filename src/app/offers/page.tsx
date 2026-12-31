@@ -285,7 +285,7 @@ function Offers() {
                   </p>
                   {r.partner.isAnonymous && r.status !== "agreed" && r.status !== "completed" && (
                     <p className="num mt-1 text-[0.68rem] uppercase tracking-[0.12em] text-warm">
-                      Posting under a nickname — real name revealed once a swap is agreed
+                      Posting under a nickname, real name IS revealed once a swap is agreed
                     </p>
                   )}
                   {r.note && (
@@ -519,7 +519,7 @@ function Thread({ offerId }: { offerId: string }) {
           )}
           {state === "ready" && msgs.length === 0 && (
             <p className="text-[0.85rem] text-warm italic">
-              No messages yet — open with where and when you can meet.
+              No messages yet, open with where and when you can meet.
             </p>
           )}
           {msgs.map((m) => (
