@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GuestButton } from "@/components/guest-button";
 import { Glyph, Mark, Tick } from "@/components/marks";
 import { getSession } from "@/lib/auth";
-import { getBoard, getStats } from "@/lib/store";
+import { getBoard } from "@/lib/store";
 
 const STEPS = [
   {
@@ -26,7 +26,7 @@ const STEPS = [
 ];
 
 export default async function LandingPage() {
-  const [session, stats] = await Promise.all([getSession(), getStats()]);
+  const session = await getSession();
   const { others } = await getBoard("", {});
   const preview = others.slice(0, 6);
 
@@ -119,22 +119,6 @@ export default async function LandingPage() {
               </p>
             )}
 
-            <ul
-              className="mt-9 flex flex-wrap gap-x-7 gap-y-2 rule-in"
-              style={{ animationDelay: "360ms" }}
-            >
-              {[
-                `${stats.barterers} students`,
-                `${stats.onBoard} items listed`,
-                `${stats.campuses} campuses`,
-                `${stats.completed} swaps settled`,
-              ].map((s) => (
-                <li key={s} className="num flex items-baseline gap-2 text-[0.74rem] text-warm">
-                  <span className="inline-block h-1.5 w-1.5 bg-gold" />
-                  {s.toUpperCase()}
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* flat-lay, bleeding right */}
