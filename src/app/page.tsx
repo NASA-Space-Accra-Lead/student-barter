@@ -60,7 +60,7 @@ export default async function LandingPage() {
             >
               Soap for gari.
               <br />
-              Notes for data.
+              <span className="text-[#f8c02f]">Notes for data.</span>
               <br />
               <span className="text-green">No cash needed.</span>
             </h1>
