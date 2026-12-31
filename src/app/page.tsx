@@ -144,14 +144,14 @@ export default async function LandingPage() {
             <div className="relative h-[260px] overflow-hidden border-2 border-ink sm:h-[340px] lg:h-full lg:min-h-[440px]">
               <img
                 src="images/barter-flatlay.jpg"
-                alt="Two students smiling at a phone and tablet against a green wall"
+                alt="A student in a yellow sweater smiling while holding a laptop"
                 className="h-full w-full object-cover"
-                style={{ objectPosition: "50% 30%" }}
+                style={{ objectPosition: "50% 15%" }}
               />
               <div className="absolute inset-0 bg-green/10 mix-blend-multiply" />
               <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink/70 to-transparent" />
               <p className="num absolute bottom-3 left-4 right-4 text-[0.66rem] uppercase tracking-[0.16em] text-paper">
-                Plate I — two students, one ledger
+                Plate I — a student, ready to trade
               </p>
             </div>
 
